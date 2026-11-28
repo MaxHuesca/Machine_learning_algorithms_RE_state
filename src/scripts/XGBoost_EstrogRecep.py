@@ -16,7 +16,7 @@ COMMAND USED:
     ' | qsub -N xgboost_ER -cwd -j y -pe smp 16 -l h_vmem=3G -S /bin/bash -o ./logs/training.log
 """
 
-from sklearn.metrics import f1_score, roc_auc_score, precision_score, recall_score, make_scorer
+from sklearn.metrics import f1_score, roc_auc_score, precision_score, recall_score, make_scorer, classification_report
 from sklearn.feature_selection import SelectPercentile, f_classif, mutual_info_classif
 from sklearn.model_selection import StratifiedKFold, GridSearchCV
 from sklearn.pipeline import Pipeline
@@ -187,6 +187,17 @@ def main():
             print(f"{split} metrics:", flush=True)
             for metric in scoring:
                 print(f"  {metric}: {metrics[metric]:.4f}", flush=True)
+
+            # Save classification report for each split
+            report = classification_report(y, y_pred, output_dict=True, zero_division=0)
+            report_df = pd.DataFrame(report).T
+            report_df.loc["accuracy", ["precision", "recall"]] = np.nan
+            report_df.loc["accuracy", "support"] = len(y)
+            report_df.to_csv(
+                output / f"classification_report_{name}_{split.lower()}.csv", index_label="class"
+            )
+            print(f"\n{split} classification report:\n{classification_report(y, y_pred, digits=4, zero_division=0)}", flush=True)
+            del report_df
 
         # Save predictions
         pd.concat(predictions, ignore_index=True).to_csv(
