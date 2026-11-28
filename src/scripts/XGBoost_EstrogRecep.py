@@ -83,13 +83,13 @@ def main():
         subsample=0.8
     )
     parameters = {
-        "n_estimators": [128, 256, 512],
+        "n_estimators": [64, 128, 256, 512],
         "learning_rate": [0.025, 0.05, 0.1, 0.2],
         "max_depth": [1, 2, 3],
         "min_child_weight": [1, 5, 10],
         "scale_pos_weight": [1, (y_train == 0).sum() / (y_train == 1).sum()],
         "reg_lambda": [1, 10],
-        "gamma": [0, 1],
+        "gamma": [0, 0.5, 1],
         "colsample_bytree": [0.7, 1.0]
     }
     cv = StratifiedKFold(
