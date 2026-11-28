@@ -3,6 +3,17 @@ This script aims to train an XGBoost model to predict estrogen receptor status b
 The model will be trained using a labeled dataset, and its performance will be evaluated using cross-validation techniques. 
 The script includes data preprocessing, model training, hyperparameter tuning, and evaluation metrics to assess the model's 
 accuracy and robustness.
+
+COMMAND USED:
+
+    linux_user/Machine_learning_algorithms_RE_state/$ echo '
+    export OMP_NUM_THREADS=1
+    export OPENBLAS_NUM_THREADS=1
+    export MKL_NUM_THREADS=1
+    export NUMEXPR_NUM_THREADS=1
+
+    /home/pablosm/.conda/envs/sampling_nets/bin/python -u ./src/scripts/XGBoost_EstrogRecep.py
+    ' | qsub -N xgboost_ER -cwd -j y -pe smp 16 -l h_vmem=3G -S /bin/bash -o ./logs/training.log
 """
 
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, roc_auc_score, precision_score, recall_score
@@ -74,10 +85,12 @@ def main():
     parameters = {
         "n_estimators": [128, 256, 512],
         "learning_rate": [0.025, 0.05, 0.1, 0.2],
-        "max_depth": [1, 2, 3, 4],
-        "min_child_weight": [1, 5, 9],
+        "max_depth": [1, 2, 3],
+        "min_child_weight": [1, 5, 10],
         "scale_pos_weight": [1, (y_train == 0).sum() / (y_train == 1).sum()],
-        "reg_lambda": [0.1, 1, 5, 10]
+        "reg_lambda": [1, 10],
+        "gamma": [0, 1],
+        "colsample_bytree": [0.7, 1.0]
     }
     cv = StratifiedKFold(
         n_splits=5,
