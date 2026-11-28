@@ -21,7 +21,10 @@ import json as js
 import os
 
 __author__ = "Pablo Salazar-Méndez"
+
+# Constants
 NTHREAD = int(os.environ.get("NSLOTS", 10))
+SEED = 42
 
 # ============== FUNCTIONS ==============
 def generate_df(file_path: list[Path], sep: str = ",", index_col: int | None = None) -> list[pd.DataFrame]:
@@ -64,29 +67,29 @@ def main():
     selectors = {
         "Full": "passthrough",
         "ANOVA": SelectPercentile(score_func=f_classif, percentile=percentile),
-        "MI": SelectPercentile(score_func=partial(mutual_info_classif, random_state=42), percentile=percentile)
+        "MI": SelectPercentile(score_func=partial(mutual_info_classif, random_state=SEED), percentile=percentile)
     }
 
     model = XGBClassifier(
         objective="binary:logistic",
         eval_metric="logloss",
         tree_method="hist", # Faster histogram optimized approximate greedy algorithm (taken from offical documentation)
-        random_state=42,
+        random_state=SEED,
         n_jobs=1,
         subsample=0.8
     )
     parameters = {
-        "n_estimators": [128, 256],
-        "learning_rate": [0.05, 0.1],
-        "max_depth": [2, 3],
-        "min_child_weight": [1, 5],
+        "n_estimators": [128, 256, 512],
+        "learning_rate": [0.05, 0.1, 0.2],
+        "max_depth": [2, 3, 4],
+        "min_child_weight": [1, 5, 9],
         "scale_pos_weight": [1, (y_train == 0).sum() / (y_train == 1).sum()],
-        "reg_lambda": [1, 10]
+        "reg_lambda": [1, 5, 10]
     }
     cv = StratifiedKFold(
         n_splits=5,
         shuffle=True,
-        random_state=42
+        random_state=SEED
     )
 
     for name, selector in selectors.items():
