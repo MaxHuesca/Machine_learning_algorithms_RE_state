@@ -16,8 +16,8 @@ COMMAND USED:
     ' | qsub -N xgboost_ER -cwd -j y -pe smp 16 -l h_vmem=3G -S /bin/bash -o ./logs/training.log
 """
 
+from sklearn.metrics import f1_score, roc_auc_score, precision_score, recall_score, make_scorer
 from sklearn.feature_selection import SelectPercentile, f_classif, mutual_info_classif
-from sklearn.metrics import f1_score, roc_auc_score, precision_score, recall_score
 from sklearn.model_selection import StratifiedKFold, GridSearchCV
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
@@ -98,10 +98,14 @@ def main():
         random_state=SEED
     )
 
-    scoring = [
-        "f1_macro", "precision_macro", "recall_macro",
-        "f1_weighted", "precision_weighted", "recall_weighted"
-    ]
+    scoring = {
+        "f1_macro": make_scorer(f1_score, average="macro", zero_division=0),
+        "precision_macro": make_scorer(precision_score, average="macro", zero_division=0),
+        "recall_macro": make_scorer(recall_score, average="macro", zero_division=0),
+        "f1_weighted": make_scorer(f1_score, average="weighted", zero_division=0),
+        "precision_weighted": make_scorer(precision_score, average="weighted", zero_division=0),
+        "recall_weighted": make_scorer(recall_score, average="weighted", zero_division=0)
+    }
     summary = []
 
     for name, selector in selectors.items():
@@ -177,7 +181,7 @@ def main():
                 "f1_weighted": f1_score(y, y_pred, average="weighted", zero_division=0),
                 "precision_weighted": precision_score(y, y_pred, average="weighted", zero_division=0),
                 "recall_weighted": recall_score(y, y_pred, average="weighted", zero_division=0),
-                "auroc": roc_auc_score(y, y_prob)
+                "roc_auc": roc_auc_score(y, y_prob)
             }
             summary.append(metrics)
             print(f"{split} metrics:", flush=True)
