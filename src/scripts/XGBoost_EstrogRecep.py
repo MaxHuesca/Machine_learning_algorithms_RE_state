@@ -16,8 +16,8 @@ COMMAND USED:
     ' | qsub -N xgboost_ER -cwd -j y -pe smp 16 -l h_vmem=3G -S /bin/bash -o ./logs/training.log
 """
 
-from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, roc_auc_score, precision_score, recall_score
 from sklearn.feature_selection import SelectPercentile, f_classif, mutual_info_classif
+from sklearn.metrics import f1_score, roc_auc_score, precision_score, recall_score
 from sklearn.model_selection import StratifiedKFold, GridSearchCV
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
@@ -98,6 +98,10 @@ def main():
         random_state=SEED
     )
 
+    scoring = [
+        "f1_macro", "precision_macro", "recall_macro",
+        "f1_weighted", "precision_weighted", "recall_weighted"
+    ]
     summary = []
 
     for name, selector in selectors.items():
@@ -117,7 +121,8 @@ def main():
                 f"model__{key}": values
                 for key, values in parameters.items()
             },
-            scoring="f1_macro",
+            scoring=scoring,
+            refit="f1_macro", # Select best hyperparameters by macro F1
             cv=cv,
             n_jobs=NTHREAD,
             pre_dispatch=NTHREAD, # default 2*n_jobs
@@ -125,7 +130,7 @@ def main():
             return_train_score=True
         )
 
-        # Train and select the best model (refit=True by default)
+        # Train and select the best model (refit by F1 macro)
         grid.fit(F_train, y_train)
         best_model = grid.best_estimator_
 
@@ -137,9 +142,18 @@ def main():
             output / f"grid_results_{name}.csv", index=False
         )
 
+        # CV metrics of the best model
+        cv_metrics = {
+            f"cv_{metric}": grid.cv_results_[f"mean_test_{metric}"][grid.best_index_]
+            for metric in scoring
+        }
+        cv_metrics.update({
+            f"cv_{metric}_std": grid.cv_results_[f"std_test_{metric}"][grid.best_index_]
+            for metric in scoring
+        })
+
         # Evaluate on train and test data
         predictions = []
-        cv_std = grid.cv_results_["std_test_score"][grid.best_index_]
 
         for split, X, y in [("Train", F_train, y_train), ("Test", f_test, y_test)]:
             y_pred = best_model.predict(X)
@@ -156,24 +170,28 @@ def main():
             metrics = {
                 "selection": name,
                 "split": split,
-                "cv_f1_macro": grid.best_score_,
-                "cv_f1_std": cv_std,
-                "accuracy": accuracy_score(y, y_pred),
-                "balanced_accuracy": balanced_accuracy_score(y, y_pred),
+                **cv_metrics,
+                "f1_macro": f1_score(y, y_pred, average="macro", zero_division=0),
                 "precision_macro": precision_score(y, y_pred, average="macro", zero_division=0),
                 "recall_macro": recall_score(y, y_pred, average="macro", zero_division=0),
-                "f1_macro": f1_score(y, y_pred, average="macro", zero_division=0),
-                "roc_auc": roc_auc_score(y, y_prob)
+                "f1_weighted": f1_score(y, y_pred, average="weighted", zero_division=0),
+                "precision_weighted": precision_score(y, y_pred, average="weighted", zero_division=0),
+                "recall_weighted": recall_score(y, y_pred, average="weighted", zero_division=0),
+                "auroc": roc_auc_score(y, y_prob)
             }
             summary.append(metrics)
-            print(f"{split} F1 macro: {metrics['f1_macro']:.4f}", flush=True)
+            print(f"{split} metrics:", flush=True)
+            for metric in scoring:
+                print(f"  {metric}: {metrics[metric]:.4f}", flush=True)
 
         # Save predictions
         pd.concat(predictions, ignore_index=True).to_csv(
             output / f"predictions_{name}.csv", index=False
         )
 
-        print(f"Best CV F1 macro: {grid.best_score_:.4f}", flush=True)
+        print("Best model CV metrics (mean ± std):", flush=True)
+        for metric in scoring:
+            print(f"  {metric}: {cv_metrics[f'cv_{metric}']:.4f} ± {cv_metrics[f'cv_{metric}_std']:.4f}", flush=True)
         print(f"Results saved in {output}", flush=True)
 
         # Deleting cache directory if it exists
