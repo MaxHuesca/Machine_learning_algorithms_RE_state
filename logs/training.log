@@ -1,4 +1,91 @@
 Training XGBoost model on Full dataset...
+<<<<<<< HEAD
+Fitting 5 folds for each of 2592 candidates, totalling 12960 fits
+Test metrics:
+  f1_macro: 0.8401
+  precision_macro: 0.8401
+  recall_macro: 0.8401
+  f1_weighted: 0.8909
+  precision_weighted: 0.8909
+  recall_weighted: 0.8909
+
+Test classification report:
+              precision    recall  f1-score   support
+
+         0.0     0.7500    0.7500    0.7500        12
+         1.0     0.9302    0.9302    0.9302        43
+
+    accuracy                         0.8909        55
+   macro avg     0.8401    0.8401    0.8401        55
+weighted avg     0.8909    0.8909    0.8909        55
+
+Best model CV metrics (train / validation ± std):
+  f1_macro: 1.0000 / 0.8467 ± 0.0411
+  precision_macro: 1.0000 / 0.8562 ± 0.0487
+  recall_macro: 1.0000 / 0.8446 ± 0.0418
+  f1_weighted: 1.0000 / 0.8839 ± 0.0311
+  precision_weighted: 1.0000 / 0.8883 ± 0.0307
+  recall_weighted: 1.0000 / 0.8845 ± 0.0319
+Best parameters: {'model__colsample_bytree': 1.0, 'model__gamma': 0, 'model__learning_rate': 0.1, 'model__max_depth': 3, 'model__min_child_weight': 1, 'model__n_estimators': 128, 'model__reg_lambda': 1, 'model__scale_pos_weight': np.float64(0.3416149068322981)}
+Results saved in results/xgboost/full
+Training XGBoost model on ANOVA dataset...
+Fitting 5 folds for each of 2592 candidates, totalling 12960 fits
+Test metrics:
+  f1_macro: 0.8401
+  precision_macro: 0.8401
+  recall_macro: 0.8401
+  f1_weighted: 0.8909
+  precision_weighted: 0.8909
+  recall_weighted: 0.8909
+
+Test classification report:
+              precision    recall  f1-score   support
+
+         0.0     0.7500    0.7500    0.7500        12
+         1.0     0.9302    0.9302    0.9302        43
+
+    accuracy                         0.8909        55
+   macro avg     0.8401    0.8401    0.8401        55
+weighted avg     0.8909    0.8909    0.8909        55
+
+Best model CV metrics (train / validation ± std):
+  f1_macro: 0.9658 / 0.8518 ± 0.0519
+  precision_macro: 0.9557 / 0.8670 ± 0.0628
+  recall_macro: 0.9777 / 0.8475 ± 0.0516
+  f1_weighted: 0.9737 / 0.8880 ± 0.0395
+  precision_weighted: 0.9751 / 0.8940 ± 0.0397
+  recall_weighted: 0.9734 / 0.8889 ± 0.0400
+Best parameters: {'model__colsample_bytree': 1.0, 'model__gamma': 1, 'model__learning_rate': 0.1, 'model__max_depth': 3, 'model__min_child_weight': 1, 'model__n_estimators': 256, 'model__reg_lambda': 1, 'model__scale_pos_weight': np.float64(0.3416149068322981)}
+Results saved in results/xgboost/anova
+Training XGBoost model on MI dataset...
+Fitting 5 folds for each of 2592 candidates, totalling 12960 fits
+Test metrics:
+  f1_macro: 0.8188
+  precision_macro: 0.8104
+  recall_macro: 0.8285
+  f1_weighted: 0.8745
+  precision_weighted: 0.8770
+  recall_weighted: 0.8727
+
+Test classification report:
+              precision    recall  f1-score   support
+
+         0.0     0.6923    0.7500    0.7200        12
+         1.0     0.9286    0.9070    0.9176        43
+
+    accuracy                         0.8727        55
+   macro avg     0.8104    0.8285    0.8188        55
+weighted avg     0.8770    0.8727    0.8745        55
+
+Best model CV metrics (train / validation ± std):
+  f1_macro: 0.9876 / 0.8659 ± 0.0462
+  precision_macro: 0.9939 / 0.8959 ± 0.0580
+  recall_macro: 0.9818 / 0.8510 ± 0.0481
+  f1_weighted: 0.9907 / 0.9004 ± 0.0339
+  precision_weighted: 0.9909 / 0.9071 ± 0.0353
+  recall_weighted: 0.9907 / 0.9030 ± 0.0334
+Best parameters: {'model__colsample_bytree': 1.0, 'model__gamma': 0.5, 'model__learning_rate': 0.1, 'model__max_depth': 3, 'model__min_child_weight': 1, 'model__n_estimators': 256, 'model__reg_lambda': 10, 'model__scale_pos_weight': 1}
+=======
 Fitting 5 folds for each of 64 candidates, totalling 320 fits
 Best CV F1 macro: 0.8467
 Test F1 macro: 0.8401
@@ -12,5 +99,6 @@ Training XGBoost model on MI dataset...
 Fitting 5 folds for each of 64 candidates, totalling 320 fits
 Best CV F1 macro: 0.8581
 Test F1 macro: 0.8188
+>>>>>>> origin/main
 Results saved in results/xgboost/mi
 Cache directory results/xgboost/mi/cache deleted.
