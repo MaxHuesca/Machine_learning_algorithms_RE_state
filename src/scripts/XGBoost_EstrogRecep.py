@@ -25,9 +25,9 @@ from functools import partial
 from shutil import rmtree
 from pathlib import Path
 import joblib as jb
-import json as js
 import pandas as pd
 import numpy as np
+import json as js
 import os
 
 __author__ = "Pablo Salazar-Méndez"

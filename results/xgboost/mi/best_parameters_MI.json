@@ -1,0 +1,10 @@
+{
+    "model__colsample_bytree": 1.0,
+    "model__gamma": 0.5,
+    "model__learning_rate": 0.1,
+    "model__max_depth": 3,
+    "model__min_child_weight": 1,
+    "model__n_estimators": 256,
+    "model__reg_lambda": 10,
+    "model__scale_pos_weight": 1
+}
