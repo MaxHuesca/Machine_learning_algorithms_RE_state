@@ -322,7 +322,8 @@ def train_M(model_ML:str, X_train:np.arange, y_train:np.arange, hiper_P:dict=Non
     #data frame con los mejores resultados
     res_df = pd.DataFrame({
         "Model": [name],
-        "Model_type":model_ML,
+        "Model_type":[model_ML],
+        "Data_t":[selector],
         "hiperparameters": [str(models_grid.best_params_)],
         **all_metrics
     })
