@@ -88,8 +88,6 @@ editor: source
 
 ```
 
-
-
 ```{python}
 #| label: tbl-nombre_ref
 #| tbl-cap: "Caption figura"
@@ -98,6 +96,12 @@ editor: source
 
 print(df.to_latex(index=False, float_format="%.3f"))
 ```
+
+@fig-nombre_ref
+@fig-1
+
+@tbl-nombre_ref
+@tbl-1
 
 # Introducción
 
