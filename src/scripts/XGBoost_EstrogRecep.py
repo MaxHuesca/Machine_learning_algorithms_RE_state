@@ -25,6 +25,7 @@ from functools import partial
 from shutil import rmtree
 from pathlib import Path
 import joblib as jb
+import json as js
 import pandas as pd
 import numpy as np
 import os
@@ -83,7 +84,7 @@ def main():
         subsample=0.8
     )
     parameters = {
-        "n_estimators": [64, 128, 256, 512],
+        "n_estimators": [128, 256, 512],
         "learning_rate": [0.025, 0.05, 0.1, 0.2],
         "max_depth": [1, 2, 3],
         "min_child_weight": [1, 5, 10],
@@ -146,67 +147,67 @@ def main():
             output / f"grid_results_{name}.csv", index=False
         )
 
+        # Save best hyperparameters
+        with open(output / f"best_parameters_{name}.json", "w") as f:
+            js.dump(grid.best_params_, f, indent=4)
+
         # CV metrics of the best model
         cv_metrics = {
-            f"cv_{metric}": grid.cv_results_[f"mean_test_{metric}"][grid.best_index_]
+            f"cv_train_{metric}": grid.cv_results_[f"mean_train_{metric}"][grid.best_index_]
             for metric in scoring
         }
+        cv_metrics.update({
+            f"cv_{metric}": grid.cv_results_[f"mean_test_{metric}"][grid.best_index_]
+            for metric in scoring
+        })
         cv_metrics.update({
             f"cv_{metric}_std": grid.cv_results_[f"std_test_{metric}"][grid.best_index_]
             for metric in scoring
         })
 
-        # Evaluate on train and test data
-        predictions = []
+        # Evaluate on test data
+        y_pred = best_model.predict(f_test)
+        y_prob = best_model.predict_proba(f_test)[:, 1]
 
-        for split, X, y in [("Train", F_train, y_train), ("Test", f_test, y_test)]:
-            y_pred = best_model.predict(X)
-            y_prob = best_model.predict_proba(X)[:, 1]
+        pd.DataFrame({
+            "split": "Test",
+            "sample": f_test.index,
+            "y_true": y_test,
+            "y_pred": y_pred,
+            "y_prob": y_prob
+        }).to_csv(output / f"predictions_{name}.csv", index=False)
 
-            predictions.append(pd.DataFrame({
-                "split": split,
-                "sample": X.index,
-                "y_true": y,
-                "y_pred": y_pred,
-                "y_prob": y_prob
-            }))
-
-            metrics = {
-                "selection": name,
-                "split": split,
-                **cv_metrics,
-                "f1_macro": f1_score(y, y_pred, average="macro", zero_division=0),
-                "precision_macro": precision_score(y, y_pred, average="macro", zero_division=0),
-                "recall_macro": recall_score(y, y_pred, average="macro", zero_division=0),
-                "f1_weighted": f1_score(y, y_pred, average="weighted", zero_division=0),
-                "precision_weighted": precision_score(y, y_pred, average="weighted", zero_division=0),
-                "recall_weighted": recall_score(y, y_pred, average="weighted", zero_division=0),
-                "roc_auc": roc_auc_score(y, y_prob)
-            }
-            summary.append(metrics)
-            print(f"{split} metrics:", flush=True)
-            for metric in scoring:
-                print(f"  {metric}: {metrics[metric]:.4f}", flush=True)
-
-            # Save classification report for each split
-            report = classification_report(y, y_pred, output_dict=True, zero_division=0)
-            report_df = pd.DataFrame(report).T
-            report_df.loc["accuracy", ["precision", "recall"]] = np.nan
-            report_df.loc["accuracy", "support"] = len(y)
-            report_df.to_csv(
-                output / f"classification_report_{name}_{split.lower()}.csv", index_label="class"
-            )
-            print(f"\n{split} classification report:\n{classification_report(y, y_pred, digits=4, zero_division=0)}", flush=True)
-            del report_df
-
-        # Save predictions
-        pd.concat(predictions, ignore_index=True).to_csv(
-            output / f"predictions_{name}.csv", index=False
-        )
-
-        print("Best model CV metrics (mean ± std):", flush=True)
+        metrics = {
+            "selection": name,
+            "split": "Test",
+            **cv_metrics,
+            "f1_macro": f1_score(y_test, y_pred, average="macro", zero_division=0),
+            "precision_macro": precision_score(y_test, y_pred, average="macro", zero_division=0),
+            "recall_macro": recall_score(y_test, y_pred, average="macro", zero_division=0),
+            "f1_weighted": f1_score(y_test, y_pred, average="weighted", zero_division=0),
+            "precision_weighted": precision_score(y_test, y_pred, average="weighted", zero_division=0),
+            "recall_weighted": recall_score(y_test, y_pred, average="weighted", zero_division=0),
+            "roc_auc": roc_auc_score(y_test, y_prob)
+        }
+        summary.append(metrics)
+        print("Test metrics:", flush=True)
         for metric in scoring:
-            print(f"  {metric}: {cv_metrics[f'cv_{metric}']:.4f} ± {cv_metrics[f'cv_{metric}_std']:.4f}", flush=True)
+            print(f"  {metric}: {metrics[metric]:.4f}", flush=True)
+
+        # Save classification report
+        report = classification_report(y_test, y_pred, output_dict=True, zero_division=0)
+        report_df = pd.DataFrame(report).T
+        report_df.loc["accuracy", ["precision", "recall"]] = np.nan
+        report_df.loc["accuracy", "support"] = len(y_test)
+        report_df.to_csv(
+            output / f"classification_report_{name}_test.csv", index_label="class"
+        )
+        print(f"\nTest classification report:\n{classification_report(y_test, y_pred, digits=4, zero_division=0)}", flush=True)
+
+        print("Best model CV metrics (train / validation ± std):", flush=True)
+        for metric in scoring:
+            print(f"  {metric}: {cv_metrics[f'cv_train_{metric}']:.4f} / {cv_metrics[f'cv_{metric}']:.4f} ± {cv_metrics[f'cv_{metric}_std']:.4f}", flush=True)
+        print(f"Best parameters: {grid.best_params_}", flush=True)
         print(f"Results saved in {output}", flush=True)
 
         # Deleting cache directory if it exists
