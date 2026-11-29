@@ -1,0 +1,115 @@
+---
+title: ""
+subtitle: ""
+author:
+  - name: "Ismael Maximiliano De Los Santos Huesca"
+    affiliation: "Licenciatura en Ciencias Genómicas, UNAM"
+date: today
+date-format: "DD [de] MMMM [de] YYYY"
+lang: es
+abstract: |
+  Aquí va el resumen ejecutivo del trabajo (150–250 palabras). Se renderizará 
+  automáticamente centrado y con márgenes reducidos en el encabezado del artículo.
+
+format:
+  pdf:
+    pdf-engine: pdflatex
+    documentclass: article
+    classoption: [10pt, letterpaper]
+    include-before-body: segundo_examen_por.tex
+    geometry:
+      - top=2.5cm
+      - bottom=2.5cm
+      - left=2.5cm
+      - right=2.5cm
+    number-sections: false
+    colorlinks: true
+    linkcolor: NavyBlue
+    citecolor: NavyBlue
+    urlcolor: NavyBlue
+    fig-cap-location: bottom
+    tbl-cap-location: top
+    df-print: kable
+    code-block-font-size: \footnotesize
+    keep-tex: true
+    include-in-header:
+      text: |
+        \usepackage[utf8]{inputenc}
+        \usepackage[T1]{fontenc}
+        \usepackage{lmodern}
+        \usepackage{microtype}
+        \usepackage{graphicx}
+        \usepackage{amsmath, amssymb}
+        \usepackage{booktabs}
+        \usepackage{float}
+        \usepackage{caption}
+        \usepackage{setspace}
+        \usepackage{fancyhdr}
+        \usepackage[dvipsnames]{xcolor}
+        
+        % Estilo de pies de figura y tabla (etiqueta en negritas)
+        \captionsetup{
+          font=small,
+          labelfont=bf,
+          format=plain,
+          justification=justified
+        }
+        
+        % Interlineado de artículo científico (1.15 es más legible que 1.0 puro)
+        \setstretch{1.15}
+        
+        % Encabezado y pie de página discreto
+        \pagestyle{fancy}
+        \fancyhf{}
+        \fancyhead[R]{\small\textit{Ciencia de Datos — Examen Parcial II}}
+        \fancyfoot[C]{\small\thepage}
+        \renewcommand{\headrulewidth}{0.4pt}
+
+execute:
+  echo: false
+  warning: false
+  message: false
+  eval: true
+  freeze: auto
+
+jupyter: data_science_r
+editor: source
+--- 
+
+![Caption de la figura](ruta_imagen.png){#fig-nombre_ref fig-pos="H" width="85%" fig-align="center"}
+
+```{python}
+#| label: fig-nombre_ref
+#| fig-cap: "Caption figura"
+#| fig-pos: "H"
+#| out-width: "85%"
+
+# Código de matplotlib / seaborn
+
+```
+
+
+
+```{python}
+#| label: tbl-nombre_ref
+#| tbl-cap: "Caption figura"
+#| tbl-pos: "H"
+#| output: asis
+
+print(df.to_latex(index=False, float_format="%.3f"))
+```
+
+# Introducción
+
+
+# Resultados
+
+## 1. Preprocesamient0
+
+## 2.
+
+## 2.
+
+
+
+# Referencias
