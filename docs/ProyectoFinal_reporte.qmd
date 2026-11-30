@@ -1,22 +1,16 @@
 ---
-title: ""
-subtitle: ""
-author:
-  - name: "Ismael Maximiliano De Los Santos Huesca"
-    affiliation: "Licenciatura en Ciencias Genómicas, UNAM"
-date: today
-date-format: "DD [de] MMMM [de] YYYY"
+title: '\Large\textbf{ML models to infer estrogen receptor state with metabolomics data}'
+subtitle: '\normalsize\textit{Proyecto Final — Ciencia de Datos}'
 lang: es
 abstract: |
-  Aquí va el resumen ejecutivo del trabajo (150–250 palabras). Se renderizará 
-  automáticamente centrado y con márgenes reducidos en el encabezado del artículo.
+  Aquí va el resumen ejecutivo del trabajo (150–250 palabras). Se renderizará automáticamente centrado y con márgenes reducidos en el encabezado del artículo.
 
 format:
   pdf:
     pdf-engine: pdflatex
     documentclass: article
-    classoption: [10pt, letterpaper]
-    include-before-body: segundo_examen_por.tex
+    classoption: [12pt, letterpaper]
+    linestretch: 1.5
     geometry:
       - top=2.5cm
       - bottom=2.5cm
@@ -36,18 +30,43 @@ format:
       text: |
         \usepackage[utf8]{inputenc}
         \usepackage[T1]{fontenc}
-        \usepackage{lmodern}
+        \usepackage{newtxtext,newtxmath}
         \usepackage{microtype}
         \usepackage{graphicx}
-        \usepackage{amsmath, amssymb}
+        \usepackage{amsmath}
         \usepackage{booktabs}
         \usepackage{float}
         \usepackage{caption}
-        \usepackage{setspace}
         \usepackage{fancyhdr}
         \usepackage[dvipsnames]{xcolor}
+        \usepackage{authblk}
+        \usepackage{etoolbox}
+        \usepackage{abstract}
+
+        % Formato de autores y afiliaciones estilo artículo científico
+        \renewcommand\Authfont{\normalsize}
+        \renewcommand\Affilfont{\small\itshape}
+        \renewcommand\Authsep{, }
+        \renewcommand\Authand{, }
+        \renewcommand\Authands{, }
+
+        \author[1]{Ismael Maximiliano De Los Santos Huesca}
+        \author[1]{Mateo Jimenez Sotelo}
+        \author[1]{Pablo Salazar Mendez}
+        \affil[1]{Licenciatura en Ciencias Genómicas, UNAM}
         
-        % Estilo de pies de figura y tabla (etiqueta en negritas)
+        % Fecha
+        \date{\small\textit{29 de noviembre de 2026}}
+
+        % Abstract
+        \AddToHook{begindocument/end}{\renewcommand{\abstractname}{Abstract}}
+        \renewcommand{\abstractnamefont}{\normalfont\bfseries\normalsize}
+        \renewcommand{\abstracttextfont}{\normalfont\small}
+        \setlength{\absleftindent}{1.5cm}
+        \setlength{\absrightindent}{1.5cm}
+        \BeforeBeginEnvironment{abstract}{\noindent\hspace*{\absleftindent}\rule{\dimexpr\textwidth-\absleftindent-\absrightindent\relax}{0.4pt}\vspace{-0.5em}}
+        \AfterEndEnvironment{abstract}{\vspace{-0.5em}\noindent\hspace*{\absleftindent}\rule{\dimexpr\textwidth-\absleftindent-\absrightindent\relax}{0.4pt}}
+
         \captionsetup{
           font=small,
           labelfont=bf,
@@ -55,13 +74,9 @@ format:
           justification=justified
         }
         
-        % Interlineado de artículo científico (1.15 es más legible que 1.0 puro)
-        \setstretch{1.15}
-        
-        % Encabezado y pie de página discreto
         \pagestyle{fancy}
         \fancyhf{}
-        \fancyhead[R]{\small\textit{Ciencia de Datos — Examen Parcial II}}
+        \fancyhead[R]{\small\textit{ER Status Prediction — Pornoomics}}
         \fancyfoot[C]{\small\thepage}
         \renewcommand{\headrulewidth}{0.4pt}
 
@@ -69,14 +84,26 @@ execute:
   echo: false
   warning: false
   message: false
-  eval: true
+  eval: false
   freeze: auto
 
 jupyter: data_science_r
 editor: source
---- 
+---
+# Uso de renderizado figuras para latex
 
+````
 ![Caption de la figura](ruta_imagen.png){#fig-nombre_ref fig-pos="H" width="85%" fig-align="center"}
+
+#referencia imagen
+@fig-nombre_ref
+@fig-1
+
+#referencia a tabla
+@tbl-nombre_ref
+@tbl-1
+
+````
 
 ```{python}
 #| label: fig-nombre_ref
@@ -97,14 +124,11 @@ editor: source
 print(df.to_latex(index=False, float_format="%.3f"))
 ```
 
-@fig-nombre_ref
-@fig-1
 
-@tbl-nombre_ref
-@tbl-1
 
 # Introducción
 
+# Metodología
 
 # Resultados
 
@@ -112,8 +136,9 @@ print(df.to_latex(index=False, float_format="%.3f"))
 
 ## 2.
 
-## 2.
+## 3.
 
+# Discusión
 
 
 # Referencias
