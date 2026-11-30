@@ -228,7 +228,7 @@ def parse_hiper(params: dict, prefix: str) -> dict:
 
     return parsed_dic
 
-def train_M(model_ML:str, X_train:np.arange, y_train:np.arange, hiper_P:dict=None, k:int=5, name:str="ML_train", over_samp:dict=None, rd:int=42, select:dict=None):
+def train_M(model_ML:str, X_train:np.arange, y_train:np.arange, hiper_P:dict=None, k:int=5, name:str="ML_train", over_samp:dict=None, rd:int=42, select:dict=None, scale:bool=False):
     """
     Function that trains 3 different machine learning algorthms 
     Arguments:
@@ -283,7 +283,8 @@ def train_M(model_ML:str, X_train:np.arange, y_train:np.arange, hiper_P:dict=Non
         #inicializamos el objeto pipeline solo con el clasificador
         pipe = Pipeline([
             ("selection", selectors[selector]),
-            ("model",model_ML_map[model_ML])
+            ("scaler", StandardScaler() if scale else "passthrough"),
+            ("model", model_ML_map[model_ML]),
         ])
     #configurar el k-fold cross validation 
     cv = StratifiedKFold(n_splits=k, shuffle=True, random_state=rd)
@@ -524,7 +525,7 @@ def main():
         for data_t in ["X_train", "X_test"]:
             #eliminamos las columnas no deseadas 
             if remove_cols:
-                data_sets[data_set].drop(remove_cols, axis=1, inplace=True)
+                data_sets[data_t].drop(remove_cols, axis=1, inplace=True)
             #obtenemos si es train o test 
             set_t=data_t.split("_")[1]
             #creamos el de las etiquetas
@@ -536,29 +537,19 @@ def main():
         if remove_cols:
             X.drop(remove_cols, axis=1, inplace=True)
         #obtenemos las etiquetas 
-        y=X.loc[:,var_interes]
+        y=X.loc[:,[var_interes]]
         X=X.loc[:,X.columns[X.columns != var_interes]]
         #split the datasets
         data_sets["X_train"],data_sets["X_test"],data_sets["y_train"],data_sets["y_test"]=train_test_split(X, 
             y, test_size=test_propor, random_state=random_state, stratify=y
         )
 
-    scaler = StandardScaler()
     #Exploración basica de los data sets 
     for data_t in data_sets.keys():
         if data_t == "y_train":
             unique_class=data_sets[data_t][var_interes].unique()
         data_set_report(data_sets[data_t], logging, var_interes, tag=data_t)
 
-    #escalar los datos solo si es necesario
-    if scaled_data:
-        if not over_dic:
-            logging.info("Escalando los datos")
-            data_sets["X_train"]=scaler.fit_transform(data_sets["X_train"])
-            data_sets["X_test"]=scaler.transform( data_sets["X_test"])
-        else:
-            logging.info("La ejecución hara sobre sampleo, los datos se escalaran entonces")
-    
     #data frame de resultadps
     res_df=pd.DataFrame()
     
@@ -581,10 +572,10 @@ def main():
             for ML_a in res_dic.keys(): 
                 name_m=f"{ML_a}_{feat_select}"
                 #se hace el entrenamiento
-                logging.info(f"{'='*40}\nTraining {ML_a} model with data: {feat_select} {changue_time(time.perf_counter() - start_time)}s\n{'='*40}")
+                logging.info(f".\n{'='*40}\nTraining {ML_a} model with data: {feat_select} {changue_time(time.perf_counter() - start_time)}s\n{'='*40}")
                 train_res=train_M(ML_a,data_sets["X_train"], data_sets["y_train"],
                     res_dic[ML_a]["HP"],k=k_d,over_samp=over_dic, name=name_m,
-                    select=feat_dic
+                    select=feat_dic, scale=scaled_data
                 )
                 model_t=train_res[0]
                 res_df_tr=train_res[1]
@@ -611,21 +602,21 @@ def main():
                 
                 #save the confusion matrix 
                 test_res[2].savefig(os.path.join(out_dir,"Test",feat_select,f"{pref}_{feat_select}_{ML_a}_confusion_matrix.png"))
-                
+                plt.close(test_res[2])
                 #finally save the model if it is desired 
                 if save_mod:
                     joblib.dump(model_t, os.path.join(out_dir, "models", f"{pref}_{feat_select}_{ML_a}_model.joblib"))
                 logging.info(f"El mejor modelo {ML_a} para el dataset:{feat_select} es: {model_full_metrics.loc[0,'Model']}, con un F1_score macro: {model_full_metrics.loc[0,'F-1_score_macro']}")
                   
         else:
-            logging.info(f"{'='*40}\nThe {feat_select} data is not supported (-z)\n{'='*40}")
+            logging.info(f".\n{'='*40}\nThe {feat_select} data is not supported (-z)\n{'='*40}")
         
     #finally save the results 
     res_df["Model"]=format_str(res_df["Model"])
     res_df["hiperparameters"]=format_str(res_df["hiperparameters"])
     res_df.sort_values("F-1_score_macro", inplace=True)
     res_df.to_csv(os.path.join(out_dir,f"{pref}_final_compar_res.csv"))  
-    logging.info(f"{'='*40}\nScrip finalizado en:{changue_time(time.perf_counter() - start_time)}s\n{'='*40}")
+    logging.info(f".\n{'='*40}\nScrip finalizado en:{changue_time(time.perf_counter() - start_time)}s\n{'='*40}")
     
 if __name__ == "__main__":
     main()

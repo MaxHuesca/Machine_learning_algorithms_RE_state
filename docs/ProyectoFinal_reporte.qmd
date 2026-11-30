@@ -127,18 +127,43 @@ print(df.to_latex(index=False, float_format="%.3f"))
 
 
 # Introducción
+- Background
+- Descripción del problema
+- Descripción de datos 
 
-# Metodología
+# Metodología 
+
+## Preprocesamiento  
+- Desbalance de clases -> mencionar que por ello se implemento sobre muestreo 
+### Selección de caracteristicas 
+
+### Reducción de dimensionalidad 
+
+## ML clasicos  
+
+## XGBoost
+
+## MLP
 
 # Resultados
 
-## 1. Preprocesamient0
+## 1. ML classicos
 
-## 2.
-
-## 3.
+- Mencionar el mejor de cada algoritmo 
+- ¿Sobreajuste?
+- Discutir reporte de clasificación 
+- Incluir matriz del mejor modelo 
+## 2. XGBoost
+- ¿Sobreajuste?
+- Discutir reporte de clasificación 
+- Incluir matriz del mejor modelo
+## 3. MLP 
+- ¿Sobreajuste?
+- Discutir reporte de clasificación 
+- Incluir matriz del mejor modelo
 
 # Discusión
-
+- Mejor modelo predictor
+- Limitaciones
 
 # Referencias
