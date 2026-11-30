@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-*.vscode*
-=======
 #========================================================================
 #Large files from the data directory and temp files
 #========================================================================
@@ -11,6 +8,7 @@ data/test
 src/.vdoc*
 src/notebooks/.vdoc*
 src/*.RData 
+src/ProyectoFinal_Codigos-Analisis.ipynb
 
 #========================================================================
 #Results large files
@@ -28,4 +26,3 @@ runs/
 .vscode/
 *.vscode*
 *.log
->>>>>>> origin/main
