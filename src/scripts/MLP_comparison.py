@@ -333,7 +333,7 @@ def serialize_params(params: dict) -> dict:
 def main():
     data = Path("./data")
     data.mkdir(parents=True, exist_ok=True)
-    results = Path("./results") / f"MLP_comparison_{NAME_RUN}"
+    results = Path("./results/MLP") / f"MLP_comparison_{NAME_RUN}"
     results.mkdir(parents=True, exist_ok=True)
 
     # Load the original train/test feature matrices and positional labels.
@@ -368,8 +368,6 @@ def main():
     else:
         device = "cpu"
     print("Device available for training:", device)
-
-# PENDING TO ITERATE OVER DIFFERENT MLP ARCHITECTURES, DEFINED AS CLASSES ABOVE
 
     model = NeuralNetClassifier(
         module=MLP_1, module__hidden_percep=128,
