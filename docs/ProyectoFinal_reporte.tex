@@ -6,10 +6,10 @@
 %
 \documentclass[
   spanish,
-  12pt,
+  11pt,
   letterpaper]{article}
 \usepackage{xcolor}
-\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage[top=1.5cm,bottom=1.5cm,left=2cm,right=2cm]{geometry}
 \usepackage{amsmath,amssymb}
 \setcounter{secnumdepth}{-\maxdimen} % remove section numbering
 \usepackage{iftex}
@@ -119,7 +119,8 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{newtxtext,newtxmath}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\usepackage{newtxtext,newtxmath} %fuente times new roman
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{amsmath}
@@ -132,29 +133,45 @@
 \usepackage{etoolbox}
 \usepackage{abstract}
 
-% Formato de autores y afiliaciones estilo artículo científico
+% Formato de autores y afiliaciones
 \renewcommand\Authfont{\normalsize}
 \renewcommand\Affilfont{\small\itshape}
 \renewcommand\Authsep{, }
 \renewcommand\Authand{, }
 \renewcommand\Authands{, }
 
-\author[1]{Ismael Maximiliano De Los Santos Huesca}
-\author[1]{Mateo Jimenez Sotelo}
-\author[1]{Pablo Salazar Mendez}
+\author[1]{\small\textit{Ismael Maximiliano De Los Santos Huesca}}
+\author[1]{\small\textit{Pablo Salazar Mendez}}
+\author[1]{\small\textit{Mateo Jimenez Sotelo}}
 \affil[1]{Licenciatura en Ciencias Genómicas, UNAM}
-
-% Fecha
 \date{\small\textit{29 de noviembre de 2026}}
 
-% Abstract
+% Ajuste del encabezado (titulo)
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \newpage
+  \vspace*{-2em}% Distancia con el borde por defecto es de 2em del borde
+  \begin{flushleft}% Alineaación del grupo center, flushleft, flushrigth
+    \let\footnote\thanks
+    {\@title \par}%
+    \vskip 0.6em% Separación entre título/subtítulo y autores
+    {\@author \par}%
+    \vskip 0.4em% Separación entre afiliación y fecha
+    {\@date \par}%
+  \end{flushleft}%
+  \par
+  \vskip 0.2em% Reduce el hueco antes del Abstract
+}
+\makeatother
+
+% Configuración del Abstract
 \AddToHook{begindocument/end}{\renewcommand{\abstractname}{Abstract}}
 \renewcommand{\abstractnamefont}{\normalfont\bfseries\normalsize}
 \renewcommand{\abstracttextfont}{\normalfont\small}
-\setlength{\absleftindent}{1.5cm}
-\setlength{\absrightindent}{1.5cm}
-\BeforeBeginEnvironment{abstract}{\noindent\hspace*{\absleftindent}\rule{\dimexpr\textwidth-\absleftindent-\absrightindent\relax}{0.4pt}\vspace{-0.5em}}
-\AfterEndEnvironment{abstract}{\vspace{-0.5em}\noindent\hspace*{\absleftindent}\rule{\dimexpr\textwidth-\absleftindent-\absrightindent\relax}{0.4pt}}
+\setlength{\absleftindent}{0pt}
+\setlength{\absrightindent}{0pt}
+\BeforeBeginEnvironment{abstract}{\vspace{-1.2em}\noindent\rule{\textwidth}{0.4pt}\vspace{-0.6em}}
+\AfterEndEnvironment{abstract}{\vspace{-0.5em}\noindent\rule{\textwidth}{0.4pt}}
 
 \captionsetup{
   font=small,
@@ -165,7 +182,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[R]{\small\textit{ER Status Prediction — Pornoomics}}
+\fancyhead[R]{\small\textit{ER Status Prediction — Metabolomics}}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \makeatletter
@@ -222,7 +239,7 @@
   pdfcreator={LaTeX via pandoc}}
 
 
-\title{\Large\textbf{ML models to infer estrogen receptor state with metabolomics data}}
+\title{\Large\textbf{Modelos de aprendizaje automático para predecir el estado del receptor de estrógeno}}
 \usepackage{etoolbox}
 \makeatletter
 \providecommand{\subtitle}[1]{% add subtitle to \maketitle
@@ -235,13 +252,211 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Aquí va el resumen ejecutivo del trabajo (150--250 palabras). Se
-renderizará automáticamente centrado y con márgenes reducidos en el
-encabezado del artículo.
+El estado del receptor de estrógeno (ER) permite diferenciar subtipos de
+cáncer de mama a través de sus perfiles metabólicos. En este trabajo se
+compararon modelos de aprendizaje automático para clasificar estas
+muestras tumorales según su estado ER. Se analizaron 271 muestras y 162
+metabolitos, divididos en datos de entrenamiento (n=216) y de prueba
+(n=55). Se evaluaron distintas estrategias de aprendizaje y algoritmos,
+cada uno con los datos completos y con subconjuntos de 33 metabolitos
+obtenidos por selección de características. La búsqueda de
+hiperparámetros en los modelos se realizó mediante validación cruzada
+{[}con k=5, usando al F1 macro como proxy para seleccionarlos{]}.
+Asimismo, se exploraron redes neuronales artificiales con ocho
+arquitecturas y distintos valores de tasas de aprendizaje y tamaños de
+lote. El F1 macro más alto obtenido fue de 0.840 y, en conjunto, los
+resultados obtenidos sugieren que los perfiles metabólicos cuentan con
+una señal predictiva para clasificar el estado del ER en este conjunto
+de datos
 \end{abstract}
 
 
 \setstretch{1.5}
+\section{Introducción}\label{introducciuxf3n}
+
+El cáncer de mama es conocido por su gran heterogeneidad moleculares y
+metabólicas, un ejemplo es el estado del receptor de estrógeno (ER) como
+una variable relevante para la clasificación tumoral y aproximaciones
+terapéuticas, mientras que las alteraciones metabólicas asociadas pueden
+aportar información adicional{[}Budczies, 2012{]}. La cohorte
+considerada consta de 271 tumores, 204 ER+ y 67 ER, a partir de 162
+metabolitos identificados, con diferencias entre los perfiles
+metabólicos de estos dos tipos {[}Budczies, 2012{]}.
+
+La predicción del ER puede considerarse como un problema de
+clasificación supervisada binaria a partir de su contexto metabólico.
+Así en este trabajo se evaluó la capacidad de distintos modelos en esta
+tarea considerando potenciales relaciones no lineales entre metabolitos.
+En particular se hizo uso de algoritmos clásicos como lo son árboles de
+decisión (DT), bosques aleatorios (RF) y máquinas de soporte de vectores
+(SVM); XGBoost, basado en ensambles de árboles potenciados; y un
+perceptrón multicapa (MLP).
+
+Además se utilizaron estrategias para lidiar con la alta dimensionalidad
+de los datos implementando las métricas ANOVA e información mutua (MI)
+para la selección de características y reducción de dimensionalidad.
+Dado que los datos presentan un desbalance de clases con una proporción
+3:1 a favor de la clase 1 también se hizo uso de algoritmos de
+sobremuestreo. Para la selección de modelos se comparó la búsqueda de
+hiper paramétricos y validación cruzada sobre los datos de
+entrenamiento, mientras que la selección final del modelo entrenado se
+hizo mediante la evaluación en el conjunto de pruebas. En conjunto los
+resultados presentados demuestran la capacidad de distintos algoritmos
+de aprendizaje automático para predecir el estado del ER a partir de
+perfiles metabólicos así como la influencia de cada etapa del desarrollo
+en la ciencia de datos.
+
+\section{Metodología}\label{metodologuxeda}
+
+\subsection{Preprocesamiento}\label{preprocesamiento}
+
+Se utilizaron EstrogenReceptorStatus\_Train.csv y
+EstrogenReceptorStatus\_Test.csv junto con sus archivos de etiquetas. El
+conjunto contiene 271 muestras tumorales y 162 metabolitos: 216 muestras
+para entrenamiento y 55 para prueba, sin valores faltantes, variables
+constantes ni identificadores compartidos entre entrenamiento y prueba.
+En las etiquetas, la clase 0 comprendió 55 muestras de entrenamiento y
+12 de prueba mientras que la clase 1, 161 y 43, respectivamente. Esta
+distribución global (67/204) coincide con cohortes publicadas
+{[}Budczies, 2013; Alakwaa, 2018{]}. Se realizó una selección de
+características mediante las métricas de evaluación ANOVA (f\_classif) y
+MI (mutual\_info\_classif) conservando sólo el 20\% de los elementos más
+explicativos conservando sólo 33 de las 162 originales,con ello se
+emplearon las técnicas de reducción de dimensionalidad PCA, SVD, t-SNE y
+UMAP meramente como herramientas de exploración visual pero no como
+entradas de los clasificadores debido a que el número de componentes con
+mayor varianza explicada no representó una mejora en el número de
+dimensiones. De esta forma, se definió como los tres conjuntos de
+entrada a los datos completos (Full) seleccionados mediante información
+mutua (MI) y por anova (ANOVA) los cuales fueron implementados en un
+objeto Pipeline para el entrenamiento de cada modelo a fin de evitar la
+fuga de datos.
+
+Los datos se estratificaron mediante validación cruzada con k=5 a lo
+largo de todos los modelos, de modo que cada combinación de
+hiperparámetros se probó contra 5 modelos entrenados y validados con
+conjuntos de datos distintos. Posteriormente, se usó el F1 score macro
+como criterio para seleccionar una configuración a re-entrenar y probar
+con el conjunto de prueba.
+
+\subsection{ML clasicos}\label{ml-clasicos}
+
+Para evaluar el desempeño del sobremuestreo se implementaron en el
+objeto Pipeline los algoritmos ADASYN, KMeansSMOTE, BorderlineSMOTE o
+SVMSMOTE con la estrategía default para solo balancear la clase
+subrepresentada así como el \texttt{número\ de\ vecinos} a considerar en
+todos los algoritmos y \texttt{cluster\_balance\_threshold},
+\texttt{kind:\ borderline-1,\ borderline-2} y \texttt{out\_step}
+respectivamente para cada uno.
+
+Cada configuración de remuestrador se uso para el entrenamiento de los
+modelos mediante GridSearchCV variando los hiperparametros
+\texttt{criterion} y \texttt{class\_weight} para los algortimos arbol de
+desición y bosque aleatorio además de \texttt{n\_estimators} explorando
+4 y 20 combinaciones respetivamente,Finalemente en las maquinas de
+soporte de vectores se varió \texttt{kernel} y \texttt{C} explorando 21
+combinaciones.
+
+\subsection{XGBoost}\label{xgboost}
+
+Para XGBoost se evaluaron tres conjuntos de metabolitos: Full, ANOVA y
+Mutual Information (MI). El clasificador utilizó binary:logistic,
+logloss, tree\_method=``hist'', subsample=0.8 y una semilla de 42.
+Mediante GridSearchCV se exploraron 2,592 combinaciones de ocho
+hiperparámetros por conjunto, incluyendo el número de estimadores, tasas
+de aprendizaje, profundidades máximas, pesos mínimos de los nodos hijos,
+regularización L2, gamma, colsample\_bytree y scale\_pos\_weight. Cada
+combinación se evaluó con validación cruzada estratificada de cinco
+particiones (12,960 ajustes por conjunto), seleccionando el modelo con
+mayor F1-score macro promedio. La selección de metabolitos se integró en
+un Pipeline para evitar fugas de información.
+
+\subsection{MLP}\label{mlp}
+
+La MLP se implementó con \emph{PyTorch} y \emph{Skorch}
+(\texttt{NeuralNetClassifier}) en un \texttt{pipeline} de
+\texttt{StandardScaler}, selección de características y clasificador. Se
+probaron los tres conjuntos de entrada a través de ocho arquitecturas de
+una a seis capas ocultas, con \emph{anchura} creciente o decreciente,
+función de activación ReLU y dos perceptrones de salida para
+clasificación binaria. La cantidad inicial de neuronas en la primera
+capa oculta se fijó en 32, 64, 128 o 256 neuronas, de forma que las
+capas siguientes utilizaran múltiplos o fracciones de esa anchura según
+la arquitectura a probar. Se emplearon \texttt{CrossEntropyLoss} como
+función de coste y Adam como optimizador. El \emph{grid} incluyó cuatro
+tasas de aprendizaje (0.01, 0.001, 0.0001 y 0.00001), cinco tamaños de
+lote (2, 4, 8, 16 y 32) y un máximo de 200 épocas: 640 combinaciones por
+representación y 1,920 en total. Un callback detenía el ajuste cuando la
+pérdida de entrenamiento, redondeada a cinco decimales, permanecía
+constante durante tres épocas consecutivas. No se definió una partición
+interna adicional (\texttt{train\_split=None}). El script de MLP no
+aplicó sobremuestreo ni pesos de clase.
+
+\section{Resultados}\label{resultados}
+
+\subsection{1. ML classicos}\label{ml-classicos}
+
+\begin{itemize}
+\tightlist
+\item
+  Mencionar el mejor de cada algoritmo
+\item
+  ¿Sobreajuste?
+\item
+  Discutir reporte de clasificación
+\item
+  Incluir matriz del mejor modelo \#\# 2. XGBoost
+\item
+  ¿Sobreajuste?
+\item
+  Discutir reporte de clasificación
+\item
+  Incluir matriz del mejor modelo \#\# 3. MLP
+\item
+  ¿Sobreajuste?
+\item
+  Discutir reporte de clasificación
+\item
+  Incluir matriz del mejor modelo
+\end{itemize}
+
+\section{Discusión}\label{discusiuxf3n}
+
+\begin{itemize}
+\tightlist
+\item
+  Mejor modelo predictor
+\item
+  Limitaciones
+\end{itemize}
+
+Los resultados disponibles muestran que los perfiles metabolómicos
+contienen información útil para clasificar el estado ER. XGBoost con
+selección ANOVA ofrece, hasta ahora, un equilibrio favorable entre F1
+macro, AUROC y número de características. Sin embargo, el resultado no
+puede considerarse ganador global mientras no se incorporen las métricas
+de la MLP. Existen varias limitaciones. Primero, el tamaño del conjunto
+de prueba es reducido, en particular para la clase minoritaria. Segundo,
+no se dispone de una cohorte externa independiente para evaluar la
+generalización. Tercero, el procedimiento clásico de selección ANOVA se
+ejecutó antes de la validación cruzada, lo que puede introducir fuga de
+información en la estimación de CV; para una comparación estricta, la
+selección debe formar parte del pipeline dentro de cada fold. Cuarto, la
+MLP no incorpora ponderación de clases ni sobremuestreo en el script
+compartido, por lo que su comparación con modelos que sí utilizan
+estrategias de balance debe considerar esta diferencia metodológica.
+Finalmente, debe verificarse la asignación de las etiquetas binarias a
+ER+ y ER− antes de interpretar sensibilidad, especificidad y errores por
+subtipo. En conjunto, estos resultados constituyen una evaluación
+inicial de distintos enfoques de clasificación sobre perfiles
+metabolómicos de cáncer de mama. Una conclusión definitiva sobre el
+mejor algoritmo requiere integrar la salida de la MLP, confirmar la
+codificación de las clases y, de ser posible, repetir los experimentos
+con una estrategia de selección de características anidada en la
+validación cruzada y con validación externa.
+
+\section{Referencias}\label{referencias}
+
 \section{Uso de renderizado figuras para
 latex}\label{uso-de-renderizado-figuras-para-latex}
 
@@ -256,22 +471,6 @@ latex}\label{uso-de-renderizado-figuras-para-latex}
 @tbl-nombre_ref
 @tbl-1
 \end{verbatim}
-
-\section{Introducción}\label{introducciuxf3n}
-
-\section{Metodología}\label{metodologuxeda}
-
-\section{Resultados}\label{resultados}
-
-\subsection{1. Preprocesamient0}\label{preprocesamient0}
-
-\subsection{2.}\label{section}
-
-\subsection{3.}\label{section-1}
-
-\section{Discusión}\label{discusiuxf3n}
-
-\section{Referencias}\label{referencias}
 
 
 
