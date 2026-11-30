@@ -10,12 +10,12 @@ format:
     pdf-engine: pdflatex
     documentclass: article
     classoption: [11pt, letterpaper]
-    linestretch: 1.5
+    linestretch: 1.4
     geometry:
       - top=1.5cm
       - bottom=1.5cm
-      - left=2cm
-      - right=2cm
+      - left=1cm
+      - right=1cm
     number-sections: false
     colorlinks: true
     linkcolor: NavyBlue
@@ -79,8 +79,8 @@ format:
         \AddToHook{begindocument/end}{\renewcommand{\abstractname}{Abstract}}
         \renewcommand{\abstractnamefont}{\normalfont\bfseries\normalsize}
         \renewcommand{\abstracttextfont}{\normalfont\small}
-        \setlength{\absleftindent}{0pt}
-        \setlength{\absrightindent}{0pt}
+        \setlength{\absleftindent}{1pt}
+        \setlength{\absrightindent}{1pt}
         \BeforeBeginEnvironment{abstract}{\vspace{-1.2em}\noindent\rule{\textwidth}{0.4pt}\vspace{-0.6em}}
         \AfterEndEnvironment{abstract}{\vspace{-0.5em}\noindent\rule{\textwidth}{0.4pt}}
 
@@ -110,22 +110,17 @@ editor: source
 
 # Introducción
 
-El cáncer de mama es conocido por su gran heterogeneidad moleculares y metabólicas, un ejemplo es el estado del receptor de estrógeno (ER) como una variable relevante para la clasificación tumoral y aproximaciones terapéuticas, mientras que las alteraciones metabólicas asociadas pueden aportar información adicional[Budczies, 2012]. La cohorte considerada consta de 271 tumores, 204 ER+ y 67 ER, a partir de 162 metabolitos identificados, con diferencias entre los perfiles metabólicos de estos dos tipos [Budczies, 2012].
+El cáncer de mama es conocido por su gran heterogeneidad molecular y metabólica; el estado del receptor de estrógeno (ER) constituye una variable relevante para la clasificación tumoral y las aproximaciones terapéuticas, mientras que las alteraciones metabólicas asociadas aportan información adicional [Budczies, 2012]. La cohorte consta de 271 tumores (204 ER+ y 67 ER-) a partir de 162 metabolitos identificados, con diferencias entre los perfiles metabólicos de ambos tipos [Budczies, 2012].
 
-La predicción del ER puede considerarse como un problema de clasificación supervisada binaria a partir de su contexto metabólico. Así en este trabajo se evaluó la capacidad de distintos modelos en esta tarea considerando potenciales relaciones no lineales entre metabolitos. En particular se hizo uso de algoritmos clásicos como lo son árboles de decisión (DT), bosques aleatorios (RF) y máquinas de soporte de vectores (SVM); XGBoost, basado en ensambles de árboles potenciados; y un perceptrón multicapa (MLP).
+La predicción del ER puede considerarse como un problema de clasificación supervisada binaria a partir de su contexto metabólico. Así, en este trabajo se evaluó la capacidad de distintos modelos considerando potenciales relaciones no lineales entre metabolitos: algoritmos clásicos como árboles de decisión (DT), bosques aleatorios (RF) y máquinas de soporte de vectores (SVM); XGBoost, basado en ensambles de árboles potenciados; y un perceptrón multicapa (MLP).
 
-Además se utilizaron estrategias para lidiar con la alta dimensionalidad de los datos implementando las métricas ANOVA e información mutua (MI) para la selección de características y reducción de dimensionalidad. Dado que los datos presentan un desbalance de clases con una proporción 3:1 a favor de la clase 1 también se hizo uso de algoritmos de sobremuestreo. Para la selección de modelos se comparó la búsqueda de hiper paramétricos y validación cruzada sobre los datos de entrenamiento, mientras que la selección final del modelo entrenado se hizo mediante la evaluación en el conjunto de pruebas. En conjunto los resultados presentados demuestran la capacidad de distintos algoritmos de aprendizaje automático para predecir el estado del ER a partir de perfiles metabólicos así como la influencia de cada etapa del desarrollo en la ciencia de datos.
-
+Además, para lidiar con la alta dimensionalidad de los datos se implementaron las métricas ANOVA e información mutua (MI) para la selección de características y reducción de dimensionalidad, y ante el desbalance de clases (proporción 3:1 a favor de la clase 1) se utilizaron algoritmos de sobremuestreo. Para la selección de modelos se compararon la búsqueda de hiperparámetros y la validación cruzada sobre los datos de entrenamiento, mientras que la selección final del modelo entrenado se realizó mediante la evaluación en el conjunto de prueba. En conjunto, los resultados demuestran la capacidad de distintos algoritmos de aprendizaje automático para predecir el estado del ER a partir de perfiles metabólicos, así como la influencia de cada etapa del desarrollo en la ciencia de datos.
 
 # Metodología 
 
 ## Preprocesamiento  
 
-Se utilizaron EstrogenReceptorStatus_Train.csv y EstrogenReceptorStatus_Test.csv junto con sus archivos de etiquetas. El conjunto contiene 271 muestras tumorales y 162 metabolitos: 216 muestras para entrenamiento y 55 para prueba, sin valores faltantes, variables constantes ni identificadores compartidos entre entrenamiento y prueba. En las etiquetas, la clase 0 comprendió 55 muestras de entrenamiento y 12 de prueba mientras que la clase 1, 161 y 43, respectivamente. Esta distribución global (67/204) coincide con cohortes publicadas [Budczies, 2013; Alakwaa, 2018].
-Se realizó una selección de características mediante las métricas de evaluación  ANOVA (f_classif) y MI (mutual_info_classif) conservando sólo el 20% de los elementos más explicativos conservando sólo 33 de las 162 originales,con ello se emplearon las técnicas de reducción de dimensionalidad PCA, SVD, t-SNE y UMAP meramente como herramientas de exploración visual pero no como entradas de los clasificadores debido  a que el número de componentes con mayor varianza explicada no representó una mejora en el número de dimensiones. De esta forma, se definió como los tres conjuntos de entrada a los datos completos (Full) seleccionados mediante información mutua (MI) y por anova (ANOVA) los cuales fueron implementados en un objeto Pipeline para el entrenamiento de cada modelo a fin de evitar la fuga de datos.
-
-Los datos se estratificaron mediante validación cruzada con k=5 a lo largo de todos los modelos, de modo que cada combinación de hiperparámetros se probó contra 5 modelos entrenados y validados con conjuntos de datos distintos. Posteriormente, se usó el F1 score macro como criterio para seleccionar una configuración a re-entrenar y probar con el conjunto de prueba.
-
+De 271 muestras tumorales y 162 metabolitos (sin valores faltantes, variables constantes ni identificadores compartidos), se asignaron 216 al entrenamiento y 55 a prueba. El estado ER mostró desbalance en ambos conjuntos —clase 0: 55 entrenamiento y 12 prueba; clase 1: 161 y 43—, concordando la distribución global (67/204) con cohortes publicadas [Budczies, 2013; Alakwaa, 2018]. Se retuvo el 20 % de variables más explicativas (33/162) mediante ANOVA (f_classif) e información mutua (mutual_info_classif), restringiendo PCA, SVD, t-SNE y UMAP a exploración visual al no reducir la dimensionalidad los componentes con mayor varianza explicada. Los tres conjuntos resultantes (Full, MI, ANOVA) se integraron en un Pipeline para prevenir fuga de datos, evaluando cada combinación de hiperparámetros con validación cruzada estratificada (k=5k=5k=5, cinco modelos distintos) y seleccionando mediante F1-score macro la configuración a reentrenar y evaluar.
 
 ## ML clasicos  
 
@@ -133,16 +128,14 @@ Para evaluar el desempeño del sobremuestreo se implementaron en el objeto Pipel
 
 Cada configuración de remuestrador se uso para el entrenamiento de los modelos mediante GridSearchCV variando los hiperparametros  `criterion` y `class_weight` para los algortimos arbol de desición y  bosque aleatorio además de `n_estimators` explorando 4 y 20 combinaciones respetivamente,Finalemente en las maquinas de soporte de vectores se varió `kernel` y `C` explorando 21 combinaciones.
 
-
 ## XGBoost
 
 Para XGBoost se evaluaron tres conjuntos de metabolitos: Full, ANOVA y Mutual Information (MI). El clasificador utilizó binary:logistic, logloss, tree_method="hist", subsample=0.8 y una semilla de 42.
 Mediante GridSearchCV se exploraron 2,592 combinaciones de ocho hiperparámetros por conjunto, incluyendo el número de estimadores, tasas de aprendizaje, profundidades máximas, pesos mínimos de los nodos hijos, regularización L2, gamma, colsample_bytree y scale_pos_weight. Cada combinación se evaluó con validación cruzada estratificada de cinco particiones (12,960 ajustes por conjunto), seleccionando el modelo con mayor F1-score macro promedio. La selección de metabolitos se integró en un Pipeline para evitar fugas de información.
 
-
 ## MLP
 
-La MLP se implementó con *PyTorch* y *Skorch* (`NeuralNetClassifier`) en un `pipeline` de `StandardScaler`, selección de características y clasificador. Se probaron los tres conjuntos de entrada a través de ocho arquitecturas de una a seis capas ocultas, con *anchura* creciente o decreciente, función de activación ReLU y dos perceptrones de salida para clasificación binaria. La cantidad inicial de neuronas en la primera capa oculta se fijó en 32, 64, 128 o 256 neuronas, de forma que las capas siguientes utilizaran múltiplos o fracciones de esa anchura según la arquitectura a probar. Se emplearon `CrossEntropyLoss` como función de coste y Adam como optimizador. El *grid* incluyó cuatro tasas de aprendizaje (0.01, 0.001, 0.0001 y 0.00001), cinco tamaños de lote (2, 4, 8, 16 y 32) y un máximo de 200 épocas: 640 combinaciones por representación y 1,920 en total. Un callback detenía el ajuste cuando la pérdida de entrenamiento, redondeada a cinco decimales, permanecía constante durante tres épocas consecutivas. No se definió una partición interna adicional (`train_split=None`). El script de MLP no aplicó sobremuestreo ni pesos de clase.
+La MLP se implementó con PyTorch y Skorch (NeuralNetClassifier) en un pipeline de StandardScaler, selección de características y clasificador. Los tres conjuntos se probaron a través de ocho arquitecturas (1-6 capas ocultas) con CrossEntropyLoss, Adam, ReLU y dos perceptrones de salida para clasificación binaria. Las anchuras iniciales fueron de 32, 64, 128 y 256 neuronas, con las siguientes capas usando múltiplos/fracciones de esta, según la arquitectura. El grid incluyó cuatro tasas de aprendizaje (0.01, 0.001, 0.0001 y 0.00001), cinco tamaños de lote (2, 4, 8, 16 y 32) y 200 épocas como máximo: 640 combinaciones por representación y 1,920 en total. El entrenamiento se detuvo, ya sea por un valor constante en la función de coste a lo largo de tres épocas consecutivas, redondeado a 3 decimales, o bien al alcanzar el número máximo de épocas. Para la MLP no se aplicó sobremuestreo ni pesos de clase debido a la explosión combinatoria del grid a probar en contraposición a los resultados obtenidos en los algoritmos clásicos.
 
 # Resultados
 
