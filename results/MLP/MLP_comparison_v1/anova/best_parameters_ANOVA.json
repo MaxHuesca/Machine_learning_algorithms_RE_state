@@ -1,0 +1,16 @@
+{
+  "parameters": {
+    "model__batch_size": 4,
+    "model__lr": 1e-05,
+    "model__max_epochs": 200,
+    "model__module": "MLP_3_down",
+    "model__module__hidden_percep": 256
+  },
+  "cv_mean_f1_macro": 0.860081334031609,
+  "refit_epochs": 200,
+  "early_stopping": {
+    "monitor": "train_loss",
+    "decimals": 3,
+    "consecutive_epochs": 3
+  }
+}
