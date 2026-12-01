@@ -96,6 +96,39 @@
 \makeatother
 
 
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
 
 \ifLuaTeX
 \usepackage[bidi=basic,shorthands=off]{babel}
@@ -120,7 +153,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \DeclareUnicodeCharacter{2212}{\ensuremath{-}}
-\usepackage{newtxtext,newtxmath} %fuente times new roman
+\usepackage{newtxtext,newtxmath} % fuente times new roman
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{amsmath}
@@ -160,21 +193,21 @@
 \renewcommand{\@maketitle}{%
   \newpage
   \vspace*{-2em}% Distancia con el borde por defecto es de 2em del borde
-  \begin{flushleft}% Alineaación del grupo center, flushleft, flushrigth
+  \begin{center}% Alineación del grupo center, flushleft, flushright
     \let\footnote\thanks
     {\@title \par}%
     \vskip 0.6em% Separación entre título/subtítulo y autores
     {\@author \par}%
     \vskip 0.4em% Separación entre afiliación y fecha
     {\@date \par}%
-  \end{flushleft}%
+  \end{center}%
   \par
   \vskip 0.2em% Reduce el hueco antes del Abstract
 }
 \makeatother
 
 % Configuración del Abstract
-\AddToHook{begindocument/end}{\renewcommand{\abstractname}{Abstract}}
+\AddToHook{begindocument/end}{\renewcommand{\abstractname}{Resumen}}
 \renewcommand{\abstractnamefont}{\normalfont\bfseries\normalsize}
 \renewcommand{\abstracttextfont}{\normalfont\small}
 \setlength{\absleftindent}{1pt}
@@ -192,7 +225,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[R]{\small\textit{ER Status Prediction — Metabolomics}}
+\fancyhead[R]{\small\textit{Predicción del estado ER — Aprendizaje automático}}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \makeatletter
@@ -271,13 +304,12 @@ metabolitos, divididos en datos de entrenamiento (n=216) y de prueba
 cada uno con los datos completos y con subconjuntos de 33 metabolitos
 obtenidos por selección de características. La búsqueda de
 hiperparámetros en los modelos se realizó mediante validación cruzada
-{[}con k=5, usando al F1 macro como proxy para seleccionarlos{]}.
-Asimismo, se exploraron redes neuronales artificiales con ocho
-arquitecturas y distintos valores de tasas de aprendizaje y tamaños de
-lote. El F1 macro más alto obtenido fue de 0.840 y, en conjunto, los
-resultados obtenidos sugieren que los perfiles metabólicos cuentan con
-una señal predictiva para clasificar el estado del ER en este conjunto
-de datos
+con k=5, usando al F1 macro como proxy para seleccionarlos. Asimismo, se
+exploraron redes neuronales artificiales con ocho arquitecturas y
+distintos valores de tasas de aprendizaje y tamaños de lote. El F1 macro
+más alto obtenido fue de 0.840 y, en conjunto, los resultados obtenidos
+sugieren que los perfiles metabólicos cuentan con una señal predictiva
+para clasificar el estado del ER en este conjunto de datos.
 \end{abstract}
 
 
@@ -288,99 +320,122 @@ El cáncer de mama es conocido por su gran heterogeneidad molecular y
 metabólica; el estado del receptor de estrógeno (ER) constituye una
 variable relevante para la clasificación tumoral y las aproximaciones
 terapéuticas, mientras que las alteraciones metabólicas asociadas
-aportan información adicional {[}Budczies, 2012{]}. La cohorte consta de
-271 tumores (204 ER+ y 67 ER-) a partir de 162 metabolitos
-identificados, con diferencias entre los perfiles metabólicos de ambos
-tipos {[}Budczies, 2012{]}.
+aportan información adicional {[}\citeproc{ref-budczies-2013}{1}{]}. La
+cohorte consta de 271 tumores (204 ER+ y 67 ER-) a partir de 162
+metabolitos identificados, con diferencias entre los perfiles
+metabólicos de ambos tipos
+{[}\citeproc{ref-budczies-2013}{1},\citeproc{ref-alakwaa-2017}{2}{]}.
 
 La predicción del ER puede considerarse como un problema de
-clasificación supervisada binaria a partir de su contexto metabólico.
+clasificación supervisada binaria a partir de su contexto metabólico
+{[}\citeproc{ref-alakwaa-2017}{2},\citeproc{ref-mendez2026icd}{3}{]}.
 Así, en este trabajo se evaluó la capacidad de distintos modelos
 considerando potenciales relaciones no lineales entre metabolitos:
 algoritmos clásicos como árboles de decisión (DT), bosques aleatorios
-(RF) y máquinas de soporte de vectores (SVM); XGBoost, basado en
-ensambles de árboles potenciados; y un perceptrón multicapa (MLP).
+(RF) y máquinas de soporte de vectores (SVM)
+{[}\citeproc{ref-scikit-learn}{4}{]}; \emph{XGBoost}, basado en
+ensambles de árboles potenciados {[}\citeproc{ref-chen-2016}{5}{]}; y un
+perceptrón multicapa (MLP) {[}\citeproc{ref-paszke-2019}{6}{]}.
 
-Además, para lidiar con la alta dimensionalidad de los datos se
-implementaron las métricas ANOVA e información mutua (MI) para la
-selección de características y reducción de dimensionalidad, y ante el
-desbalance de clases (proporción 3:1 a favor de la clase 1) se
-utilizaron algoritmos de sobremuestreo. Para la selección de modelos se
-compararon la búsqueda de hiperparámetros y la validación cruzada sobre
-los datos de entrenamiento, mientras que la selección final del modelo
-entrenado se realizó mediante la evaluación en el conjunto de prueba. En
-conjunto, los resultados demuestran la capacidad de distintos algoritmos
-de aprendizaje automático para predecir el estado del ER a partir de
-perfiles metabólicos, así como la influencia de cada etapa del
-desarrollo en la ciencia de datos.
+Asimismo, para abordar la alta dimensionalidad y el desbalance de clases
+(proporción 3:1 a favor de la clase 1), se emplearon \emph{ANOVA} e
+información mutua (MI) para la selección de características junto con
+algoritmos de sobremuestreo. La selección de modelos se realizó mediante
+búsqueda de hiperparámetros y validación cruzada en entrenamiento,
+reservando el conjunto de prueba para la evaluación final. En conjunto,
+estos resultados muestran la capacidad predictiva de los perfiles
+metabólicos sobre el estado del ER y el impacto de cada etapa en la
+ciencia de datos.
 
 \section{Metodología}\label{metodologuxeda}
 
 \subsection{Preprocesamiento}\label{preprocesamiento}
 
-De 271 muestras tumorales y 162 metabolitos (sin valores faltantes,
-variables constantes ni identificadores compartidos), se asignaron 216
-al entrenamiento y 55 a prueba. El estado ER mostró desbalance en ambos
-conjuntos (clase 0: 55 entrenamiento y 12 prueba; clase 1: 161 y 43),
-concordando la distribución global (67/204) con cohortes publicadas
-{[}Budczies, 2013; Alakwaa, 2018{]}. Se retuvo el 20 \% de variables más
-explicativas (33/162) mediante ANOVA (f\_classif) e información mutua
-(mutual\_info\_classif), restringiendo PCA, SVD, t-SNE y UMAP a
-exploración visual al no reducir la dimensionalidad los componentes con
-mayor varianza explicada. Los tres conjuntos resultantes (Full, MI,
-ANOVA) se integraron en un Pipeline para prevenir fuga de datos,
-evaluando cada combinación de hiperparámetros con validación cruzada
-estratificada (k=5 cinco modelos distintos) y seleccionando mediante
-F1-score macro la configuración a entrenar y evaluar.
+De 271 muestras tumorales y 162 metabolitos (sin datos faltantes,
+variables constantes ni identificadores compartidos), se asignaron 216 a
+entrenamiento y 55 a prueba, manteniendo el desbalance del estado ER
+(clase 0: 55 y 12; clase 1: 161 y 43; global 67/204) reportado en
+cohortes previas
+{[}\citeproc{ref-budczies-2013}{1},\citeproc{ref-alakwaa-2017}{2}{]}. El
+flujo se implementó en Python y Jupyter
+{[}\citeproc{ref-thomas-2016}{7}{]} usando \texttt{NumPy}
+{[}\citeproc{ref-harris-2020}{8}{]}, \texttt{pandas}
+{[}\citeproc{ref-mckinney-2010}{9}{]} y \texttt{SciPy}
+{[}\citeproc{ref-virtanen-2020}{10}{]} para el procesamiento numérico y
+estadístico, junto con \texttt{Matplotlib}
+{[}\citeproc{ref-hunter-2007}{11}{]} y \texttt{seaborn}
+{[}\citeproc{ref-waskom-2021}{12}{]} para visualización.
 
-\subsection{ML clasicos}\label{ml-clasicos}
+Mediante \texttt{scikit-learn} {[}\citeproc{ref-scikit-learn}{4}{]}, se
+retuvo el 20 \% de variables más informativas (33/162) por \emph{ANOVA}
+(\texttt{f\_classif}) e información mutua (MI,
+\texttt{mutual\_info\_classif}), mientras que \emph{principal component
+analysis} (PCA), \emph{singular value decomposition} (SVD),
+\emph{t-distributed Stochastic Neighbor Embedding} (t-SNE) y
+\emph{Uniform Manifold Approximation and Projection} (UMAP) se
+restringieron a exploración visual al no separar las clases en sus
+primeros componentes. Los tres conjuntos (Full, MI, \emph{ANOVA}) se
+integraron en un \texttt{Pipeline} {[}\citeproc{ref-scikit-learn}{4}{]}
+para evitar fuga de datos, optimizando hiperparámetros mediante
+validación cruzada estratificada (\(k=5\)) bajo \emph{F1-score} macro
+con semilla 42.
+
+\subsection{ML clásicos}\label{ml-cluxe1sicos}
 
 Para evaluar el desempeño del sobremuestreo se implementaron en el
-objeto Pipeline los algoritmos ADASYN, KMeansSMOTE, BorderlineSMOTE o
-SVMSMOTE con la estrategía default para solo balancear la clase
-subrepresentada así como el \texttt{número\ de\ vecinos} a considerar en
-todos los algoritmos y \texttt{cluster\_balance\_threshold},
+objeto \texttt{Pipeline} los algoritmos \emph{ADASYN},
+\emph{KMeansSMOTE}, \emph{BorderlineSMOTE} o \emph{SVMSMOTE} de la
+biblioteca \texttt{imbalanced-learn}
+{[}\citeproc{ref-JMLR:v18:16-365}{13}{]} con la estrategia por defecto
+para solo balancear la clase subrepresentada, así como el
+\texttt{número\ de\ vecinos} a considerar en todos los algoritmos y
+\texttt{cluster\_balance\_threshold},
 \texttt{kind:\ borderline-1,\ borderline-2} y \texttt{out\_step}
 respectivamente para cada uno.
 
-Cada configuración de remuestrador se uso para el entrenamiento de los
-modelos mediante GridSearchCV variando los hiperparametros
-\texttt{criterion} y \texttt{class\_weight} para los algortimos arbol de
-desición y bosque aleatorio además de \texttt{n\_estimators} explorando
-4 y 20 combinaciones respetivamente,Finalemente en las maquinas de
-soporte de vectores se varió \texttt{kernel} y \texttt{C} explorando 21
-combinaciones.
+Cada configuración de remuestreador se usó para el entrenamiento de los
+modelos mediante \texttt{GridSearchCV}
+{[}\citeproc{ref-scikit-learn}{4}{]} variando los hiperparámetros
+\texttt{criterion} y \texttt{class\_weight} para los DT y RF, además de
+\texttt{n\_estimators}, explorando 4 y 20 combinaciones respectivamente.
+Finalmente, en la SVM se varió \texttt{kernel} y \texttt{C} explorando
+21 combinaciones.
 
 \subsection{XGBoost}\label{xgboost}
 
-Para XGBoost se evaluaron tres conjuntos de metabolitos: Full, ANOVA y
-Mutual Information (MI). El clasificador utilizó binary:logistic,
-logloss, tree\_method=``hist'', subsample=0.8 y una semilla de 42.
-Mediante GridSearchCV se exploraron 2,592 combinaciones de ocho
-hiperparámetros por conjunto, incluyendo el número de estimadores, tasas
-de aprendizaje, profundidades máximas, pesos mínimos de los nodos hijos,
-regularización L2, gamma, colsample\_bytree y scale\_pos\_weight. Cada
+Para \emph{XGBoost} {[}\citeproc{ref-chen-2016}{5}{]} se evaluaron tres
+conjuntos de metabolitos: Full, \emph{ANOVA} y MI. El clasificador
+utilizó \texttt{binary:logistic}, \texttt{logloss},
+\texttt{tree\_method="hist"} y \texttt{subsample=0.8}. Mediante
+\texttt{GridSearchCV} {[}\citeproc{ref-scikit-learn}{4}{]} se exploraron
+2,592 combinaciones de ocho hiperparámetros por conjunto, incluyendo el
+número de estimadores, tasas de aprendizaje, profundidades máximas,
+pesos mínimos de los nodos hijos, regularización L2, \texttt{gamma},
+\texttt{colsample\_bytree} y \texttt{scale\_pos\_weight}. Cada
 combinación se evaluó con validación cruzada estratificada de cinco
 particiones (12,960 ajustes por conjunto), seleccionando el modelo con
-mayor F1-score macro promedio. La selección de metabolitos se integró en
-un Pipeline para evitar fugas de información.
+mayor \emph{F1-score} macro promedio.
 
 \subsection{MLP}\label{mlp}
 
-La MLP se implementó con PyTorch y Skorch (NeuralNetClassifier) en un
-pipeline de StandardScaler, selección de características y clasificador.
-Los tres conjuntos se probaron a través de ocho arquitecturas (1-6 capas
-ocultas) con CrossEntropyLoss, Adam, ReLU y dos perceptrones de salida
-para clasificación binaria. Las anchuras iniciales fueron de 16, 32, 64,
-128 y 256 neuronas, con las siguientes capas usando múltiplos/fracciones
-de esta, según la arquitectura. El grid incluyó cuatro tasas de
-aprendizaje (0.01, 0.001, 0.0001 y 0.00001), cinco tamaños de lote (2,
-4, 8, 16 y 32) y 200 épocas como máximo: 800 combinaciones por
-representación y 2,400 en total. El entrenamiento se detuvo, ya sea por
-un valor constante en la función de coste a lo largo de tres épocas
-consecutivas, redondeado a 3 decimales, o bien al alcanzar el número
-máximo de épocas. Para la MLP se agregó sobremuestreo al grid, con la
-misma metodología usada para los algoritmos clásicos.
+La MLP se implementó con \texttt{PyTorch}
+{[}\citeproc{ref-paszke-2019}{6}{]} y \texttt{Skorch}
+(\emph{NeuralNetClassifier}) {[}\citeproc{ref-skorch}{14}{]} en un
+\texttt{Pipeline} de \texttt{StandardScaler}, selección de
+características y clasificador {[}\citeproc{ref-scikit-learn}{4}{]}. Los
+tres conjuntos se probaron a través de ocho arquitecturas (1-6 capas
+ocultas) con \texttt{CrossEntropyLoss}, \texttt{Adam}, \texttt{ReLU} y
+dos perceptrones de salida para clasificación binaria. Las anchuras
+iniciales fueron de 16, 32, 64, 128 y 256 neuronas, con las siguientes
+capas usando múltiplos/fracciones de esta, según la arquitectura. El
+\emph{grid} incluyó cuatro tasas de aprendizaje (0.01, 0.001, 0.0001 y
+0.00001), cinco tamaños de lote (2, 4, 8, 16 y 32) y 200 épocas como
+máximo: 800 combinaciones por representación y 2,400 en total. El
+entrenamiento se detuvo, ya sea por un valor constante en la función de
+coste a lo largo de tres épocas consecutivas, redondeado a 3 decimales,
+o bien al alcanzar el número máximo de épocas. Para la MLP se agregó
+sobremuestreo al \emph{grid} {[}\citeproc{ref-JMLR:v18:16-365}{13}{]},
+con la misma metodología usada para los algoritmos clásicos.
 
 \section{Resultados}\label{resultados}
 
@@ -388,7 +443,7 @@ misma metodología usada para los algoritmos clásicos.
 
 \centering{
 
-\includegraphics[width=0.85\linewidth,height=\textheight,keepaspectratio]{Figs_report/Figura_1.png}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{Figs_report/Figura_1.png}
 
 }
 
@@ -396,7 +451,7 @@ misma metodología usada para los algoritmos clásicos.
 \scriptsize \textbf{A.} Distribución de las variables en el set de datos
 normalizadas mediante \emph{Z-scores}. \textbf{B.} Varianza explicada
 del PCA efectuado sobre los datos con selección de características
-mediante ANOVA por componente principal.}
+mediante \emph{ANOVA} por componente principal.}
 
 \end{figure}%
 
@@ -412,17 +467,20 @@ La \hyperref[fig-1]{Figura~\ref*{fig-1}} (\emph{panel A}) muestra que
 algunos metabolitos presentan diferencias en sus distribuciones entre
 las clases ER+ y ER−, particularmente beta-alanina, prolina y ácido
 glutámico, lo que sugiere que podrían aportar información relevante para
-la clasificación. Asimismo, se observa que la estandarización mediante
-Z-score conserva la forma de las distribuciones y la separación relativa
-entre clases, modificando únicamente su escala y localización.
+la clasificación, en concordancia con las alteraciones metabólicas
+previamente descritas entre ambos subtipos
+{[}\citeproc{ref-budczies-2013}{1}{]}. Asimismo, se observa que la
+estandarización mediante Z-score conserva la forma de las distribuciones
+y la separación relativa entre clases, modificando únicamente su escala
+y localización.
 
-La selección de características mediante ANOVA mostró una mejor captura
-de varianza en sus primeros componentes
-(\hyperref[fig-1]{Figura~\ref*{fig-1}} \emph{panel B}) siendo que
+La selección de características mediante \emph{ANOVA} mostró una mejor
+captura de varianza en sus primeros componentes
+(\hyperref[fig-1]{Figura~\ref*{fig-1}} \emph{panel B}), siendo que
 ninguna de las 3 configuraciones de entrada logró separar las muestras
 por el estado del ER en sus primeros componentes.
 
-\subsection{1. ML classicos}\label{ml-classicos}
+\subsection{1. ML clásicos}\label{ml-cluxe1sicos-1}
 
 \begin{figure}[H]
 
@@ -453,52 +511,54 @@ En general, los modelos RF y SVM tuvieron un desempeño superior en
 comparación con los DT. Estos últimos resultaron menos sensibles a la
 estrategia de sobremuestreo y selección de características, alcanzando
 en su mejor modelo un \emph{F1-score} macro de 0.7670 y ponderado de
-0.838674 entrenado con cobre muestreo \texttt{KmeansSmote}, sin
-ponderación de clase y como criterio la
-entropía(\hyperref[fig-2]{Figura~\ref*{fig-2}} \emph{panel B}). Por su
-parte la SVM entrenado con características seleccionadas por MI sin
-sobremuestreo resultó ser el mejor modelo clásico en métricas \emph{F1
-score} macro de 0.7940 y ponderado de 0.8657 con los hiperparámetros
-\texttt{C=3} y \texttt{kernel=rbf}siendo significativamente superior a
-los otros modelos de este mismo algoritmo
-(\hyperref[fig-2]{Figura~\ref*{fig-2}} \emph{panel D}).El mejor RF
-entrenado con todas las características sin sobremuestreo, con
-ponderación de clases criterio de entropía y un total de 32 estimadores
-logrando un \emph{F1-score} macro de 0.7985 y ponderado de 0.8584
-(\hyperref[fig-2]{Figura~\ref*{fig-2}} \emph{panel C}) No obstante, este
-RF presentó una menor confusión de la clase minoritaria frente a los
-otros algoritmos, reflejada en su mejor \emph{recall} a costa de
-sacrificar \emph{precisión}, además de ser el algoritmo con menor
-sobreajuste al entrenamiento (\hyperref[fig-2]{Figura~\ref*{fig-2}}
-\emph{panel B-D}).
+0.838674 entrenado con sobremuestreo \texttt{KMeansSMOTE}, sin
+ponderación de clase y como criterio la entropía
+(\hyperref[fig-2]{Figura~\ref*{fig-2}} \emph{panel B}), teniendo como
+variable más discriminativa a la \emph{beta-alanina}. Asimismo, el mejor
+RF entrenado con todas las características sin sobremuestreo, con
+ponderación de clases, criterio de entropía y un total de 32 estimadores
+comparte la misma variable más discriminativa con el DT, logrando un
+\emph{F1-score} macro de 0.7985 y ponderado de 0.8584
+(\hyperref[fig-2]{Figura~\ref*{fig-2}} \emph{panel C}). Por su parte, la
+SVM entrenada con características seleccionadas por MI sin sobremuestreo
+resultó ser el mejor modelo clásico en métricas \emph{F1-score} macro de
+0.7940 y ponderado de 0.8657 con los hiperparámetros \texttt{C=3} y
+\texttt{kernel=rbf}, siendo significativamente superior a los otros
+modelos de este mismo algoritmo (\hyperref[fig-2]{Figura~\ref*{fig-2}}
+\emph{panel D}). No obstante, este RF presentó una menor confusión de la
+clase minoritaria frente a los otros algoritmos, reflejada en su mejor
+\emph{recall} a costa de sacrificar precisión, además de ser el
+algoritmo con menor sobreajuste al entrenamiento
+(\hyperref[fig-2]{Figura~\ref*{fig-2}} \emph{panel B-D}).
 
 \subsection{2. XGBoost}\label{xgboost-1}
 
-XGBoost presentó un desempeño similar entre las tres estrategias de
-selección de características, aunque Full y ANOVA obtuvieron los mejores
-resultados, con un F1-score macro de 0.8401 y ponderado de 0.8909,
-frente a 0.8188 y 0.8745 de MI (\hyperref[fig-3]{Figura~\ref*{fig-3}}
-\emph{panel A}). Particularmente, ANOVA permitió reducir las 162
-variables originales a 33 metabolitos sin afectar el desempeño observado
-en prueba. Las matrices de confusión muestran una mayor capacidad para
-clasificar correctamente la clase mayoritaria (1), con un recall de 0.93
-para Full y ANOVA, frente a 0.75 para la clase minoritaria (0). Esta
+\emph{XGBoost} presentó un desempeño similar entre las tres estrategias
+de selección de características, aunque Full y \emph{ANOVA} obtuvieron
+los mejores resultados, con un \emph{F1-score} macro de 0.8401 y
+ponderado de 0.8909, frente a 0.8188 y 0.8745 de MI
+(\hyperref[fig-3]{Figura~\ref*{fig-3}} \emph{panel A}). Particularmente,
+\emph{ANOVA} permitió reducir las 162 variables originales a 33
+metabolitos sin afectar el desempeño observado en prueba. Las matrices
+de confusión muestran una mayor capacidad para clasificar correctamente
+la clase mayoritaria (1), con un recall de 0.93 para Full y
+\emph{ANOVA}, frente a 0.75 para la clase minoritaria (0). Esta
 diferencia evidencia que, pese al buen desempeño general, el desbalance
 de clases continúa afectando la capacidad predictiva del modelo,
 especialmente para identificar muestras de la clase 0
 (\hyperref[fig-3]{Figura~\ref*{fig-3}} \emph{panel B}).
 
 En cuanto a la generalización, los modelos alcanzaron valores de
-F1-score macro en validación cruzada de 0.8467 (Full), 0.8518 (ANOVA) y
-0.8659 (MI). Asimismo, las diferencias entre las métricas de
-entrenamiento y validación no sugieren sobreajuste, puesto que en todos
-los casos se tuvo un F1-score macro de entrenamiento en torno a 0.85. En
-conjunto, los resultados indican que la selección de características
-puede reducir considerablemente la dimensionalidad sin comprometer
-necesariamente la capacidad predictiva, aunque el tamaño reducido del
-conjunto de prueba y la representación desigual de las clases limitan la
-evaluación de la generalización (\hyperref[fig-3]{Figura~\ref*{fig-3}}
-\emph{panel A-B}).
+\emph{F1-score} macro en validación cruzada de 0.8467 (Full), 0.8518
+(\emph{ANOVA}) y 0.8659 (MI). Asimismo, las diferencias entre las
+métricas de entrenamiento y validación no sugieren sobreajuste, puesto
+que en todos los casos se tuvo un \emph{F1-score} macro de entrenamiento
+en torno a 0.85. En conjunto, los resultados indican que la selección de
+características puede reducir considerablemente la dimensionalidad sin
+comprometer necesariamente la capacidad predictiva, aunque el tamaño
+reducido del conjunto de prueba y la representación desigual de las
+clases limitan la evaluación de la generalización
+(\hyperref[fig-3]{Figura~\ref*{fig-3}} \emph{panel A-B}).
 
 \begin{figure}[H]
 
@@ -508,36 +568,37 @@ evaluación de la generalización (\hyperref[fig-3]{Figura~\ref*{fig-3}}
 
 }
 
-\caption{\label{fig-3}\textbf{Resultados de los algoritmos XGBoost y
-MLP.} \scriptsize \textbf{A.} \emph{Heatmap} con métricas de evaluación
-de los mejores modelos para los 3 conjuntos de características evaluados
-para el algoritmo XGBoost. \textbf{B.} Matriz de confusión normalizada
-del mejor modelo de XGBoost. \textbf{C.} Misma representación del
-\textbf{panel A} para el MLP. \textbf{D.} Misma representación del
-\textbf{panel B} para el MLP.}
+\caption{\label{fig-3}\textbf{Resultados de los algoritmos
+\emph{XGBoost} y MLP.} \scriptsize \textbf{A.} \emph{Heatmap} con
+métricas de evaluación de los mejores modelos para los 3 conjuntos de
+características evaluados para el algoritmo \emph{XGBoost}. \textbf{B.}
+Matriz de confusión normalizada del mejor modelo de \emph{XGBoost}.
+\textbf{C.} Misma representación del \textbf{panel A} para el MLP.
+\textbf{D.} Misma representación del \textbf{panel B} para el MLP.}
 
 \end{figure}%
 
 \subsection{3. MLP}\label{mlp-1}
 
 Los modelos de MLP con los tres conjuntos de entrada alcanzaron valores
-similares de F1-score macro durante la validación cruzada, cercanos a
-0.87. La configuración entrenada con el conjunto completo obtuvo el
-mejor F1-score macro, de 0.8690. La arquitectura correspondiente a este
-modelo tiene 64 neuronas iniciales, dos capas ocultas con la mitad de
-anchura que la anterior, tamaño de lote de 16 y tasa de aprendizaje de
-0.01 (\hyperref[fig-3]{Figura~\ref*{fig-3}} \emph{panel C}). En el
-conjunto de prueba, Full mantuvo el mejor desempeño, con un F1-score
-macro de 0.8076 y ponderado de 0.8707. Aunque las tres representaciones
-mostraron un rendimiento semejante durante la validación cruzada, la
-reducción de características supuso un incremento en la capacidad
-predictiva lograda. Las matrices de confusión normalizadas muestran un
-mejor reconocimiento de la clase mayoritaria (1) que de la minoritaria
-(0). Para Full, el recall fue de 0.93 para la clase 1 y de 0.67 para la
-clase 0, lo que constituye un desempeño poco consistente ante desbalance
-de clases que, interesantemente, tampoco mejoró al sobremuestrear pues
-ningún modelo alcanzó un f1 score macro mayor a 0.79 en los datos de
-prueba (\hyperref[fig-3]{Figura~\ref*{fig-3}} \emph{panel D}). Las tres
+similares de \emph{F1-score} macro durante la validación cruzada,
+cercanos a 0.87. La configuración entrenada con el conjunto completo
+obtuvo el mejor \emph{F1-score} macro, de 0.8690. La arquitectura
+correspondiente a este modelo tiene 64 neuronas iniciales, dos capas
+ocultas con la mitad de anchura que la anterior, tamaño de lote de 16 y
+tasa de aprendizaje de 0.01 (\hyperref[fig-3]{Figura~\ref*{fig-3}}
+\emph{panel C}). En el conjunto de prueba, Full mantuvo el mejor
+desempeño, con un \emph{F1-score} macro de 0.8076 y ponderado de 0.8707.
+Aunque las tres representaciones mostraron un rendimiento semejante
+durante la validación cruzada, la reducción de características supuso un
+incremento en la capacidad predictiva lograda. Las matrices de confusión
+normalizadas muestran un mejor reconocimiento de la clase mayoritaria
+(1) que de la minoritaria (0). Para Full, el recall fue de 0.93 para la
+clase 1 y de 0.67 para la clase 0, lo que constituye un desempeño poco
+consistente ante desbalance de clases que, interesantemente, tampoco
+mejoró al sobremuestrear pues ningún modelo alcanzó un \emph{F1-score}
+macro mayor a 0.79 en los datos de prueba
+(\hyperref[fig-3]{Figura~\ref*{fig-3}} \emph{panel D}). Las tres
 configuraciones seleccionadas alcanzaron el máximo de 200 épocas, por lo
 que el criterio de convergencia no se satisfizo en estos modelos;
 posible señal de sobreajuste.
@@ -558,33 +619,168 @@ representa un clasificador al azar.}
 
 \section{Discusión}\label{discusiuxf3n}
 
-Los resultados obtenidos sugieren que los perfiles metabólicos contienen
-información relevante para clasificar el estado del receptor de
-estrógeno (ER). XGBoost, tanto con Full como con ANOVA, obtuvo el mejor
-desempeño observado en el conjunto de prueba, alcanzando un F1-score
-macro de 0.8401 y ponderado de 0.8909. Por su parte, el perceptrón
-multicapa alcanzó valores de aproximadamente 0.80 y 0.87,
-respectivamente. Estos resultados sugieren que, al menos para este
-conjunto de datos, los modelos basados en árboles potenciados ofrecen
-una alternativa competitiva frente a arquitecturas neuronales más
-complejas y otros modelos clásicos con mecanismos de acción más
-sencillos. No obstante, el desbalance entre clases se reflejó en un
-menor desempeño predictivo sobre la clase minoritaria, mientras que las
-diferencias entre entrenamiento y validación cruzada evidenciaron
-posibles problemas de sobreajuste. Asimismo, el tamaño reducido del
-conjunto de prueba limita la generalización de los resultados, por lo
-que sería conveniente evaluar los modelos sobre otras cohortes. En
-conjunto, este trabajo permitió evaluar cómo distintas decisiones
-metodológicas, desde la selección de características hasta la
-optimización de hiperparámetros, influyen en el desempeño de los
-clasificadores. Los resultados muestran que una mayor complejidad
-algorítmica no garantiza una mejor capacidad predictiva, pues esta
-también depende de la cantidad, distribución y características de los
-datos disponibles.
+Los resultados obtenidos confirman que los perfiles metabólicos
+contienen información relevante para clasificar el estado del receptor
+de estrógeno (ER) en cáncer de mama. Entre los enfoques evaluados,
+\emph{XGBoost} tanto con el conjunto completo como con selección por
+\emph{ANOVA} obtuvo el mejor desempeño en el conjunto de prueba
+(\emph{F1-score} macro de 0.8401 y ponderado de 0.8909), superando al
+perceptrón multicapa (0.8076 y 0.8707 con Full) y a los clasificadores
+clásicos más competitivos, como SVM con MI (0.7940 y 0.8657) y RF con
+Full (0.7985 y 0.8584). Estos hallazgos sugieren que, en cohortes
+metabolómicas tabulares de tamaño moderado, los ensambles de árboles
+potenciados ofrecen una alternativa altamente competitiva frente a
+arquitecturas neuronales profundas {[}\citeproc{ref-alakwaa-2017}{2}{]}
+y modelos clásicos individuales como DT (0.7670 macro).
+
+Desde una perspectiva exploratoria y biológica, la incapacidad de las
+proyecciones no supervisadas (PCA, SVD, t-SNE y UMAP) para separar las
+muestras ER+ y ER- en sus primeros componentes indica que la señal
+discriminativa no reside en la varianza global, sino en interacciones
+específicas y no lineales entre metabolitos. En contraste, el filtrado
+supervisado mediante \emph{ANOVA} y MI permitió reducir la
+dimensionalidad en cerca de un 80 \% (de 162 a 33 metabolitos)
+manteniendo el rendimiento de \emph{XGBoost} e incluso optimizando el
+desempeño de SVM con kernel RBF. De manera consistente con las
+diferencias observadas en la exploración de distribuciones y con
+reportes previos sobre la reprogramación metabólica asociada al estado
+ER {[}\citeproc{ref-budczies-2013}{1}{]}, tanto DT como RF identificaron
+a la \emph{beta-alanina} como la variable más discriminativa, junto con
+alteraciones relevantes en \emph{prolina} y \emph{ácido glutámico}.
+
+No obstante, el desbalance de clases (proporción 3:1; 204 ER+ frente a
+67 ER-) limitó la sensibilidad sobre la clase minoritaria en todos los
+algoritmos, reflejándose en un \emph{recall} sustancialmente menor para
+ER- frente a ER+ tanto en \emph{XGBoost} (0.75 vs.~0.93) como en MLP
+(0.67 vs.~0.93). Aunque RF mostró la menor confusión relativa sobre la
+clase minoritaria y el menor sobreajuste al entrenamiento, la
+incorporación de técnicas de sobremuestreo sintético no mejoró la
+generalización en prueba para RF, SVM, \emph{XGBoost} ni MLP (donde
+ningún modelo sobremuestreado superó un \emph{F1-score} macro de 0.79),
+lo que sugiere que interpolar muestras minoritarias en un espacio de
+alta dimensión a partir de solo 55 casos de entrenamiento introduce
+ruido. Asimismo, las brechas entre validación cruzada y prueba
+particularmente visibles en el MLP, cuyas configuraciones seleccionadas
+alcanzaron el límite de 200 épocas sin converger advierten sobre riesgos
+de sobreajuste amplificados por el tamaño reducido de la partición de
+prueba (\(n=55\), con apenas 12 muestras ER-), haciendo necesaria la
+validación en cohortes externas más amplias.
+
+En conjunto, este estudio demuestra cómo cada decisión dentro del flujo
+de ciencia de datos ,desde la encapsulación en un \texttt{Pipeline} para
+prevenir fuga de información hasta la selección de características, el
+manejo del desbalance y la optimización de hiperparámetros, condiciona
+directamente la capacidad de generalización. Los resultados evidencian
+que una mayor complejidad algorítmica no garantiza un mejor desempeño
+predictivo, pues este depende fundamentalmente del tamaño muestral, la
+estructura de distribución de las clases y la naturaleza bioquímica de
+los datos disponibles.
 
 \section{Referencias}\label{referencias}
 
 \protect\phantomsection\label{refs}
+\begin{CSLReferences}{0}{1}
+\bibitem[\citeproctext]{ref-budczies-2013}
+\CSLLeftMargin{1. }%
+\CSLRightInline{Budczies J, Brockmöller SF, Müller BM, Barupal DK,
+Richter-Ehrenstein C, Kleine-Tebbe A, et~al. {Comparative metabolomics
+of estrogen receptor positive and estrogen receptor negative breast
+cancer: alterations in glutamine and beta-alanine metabolism}. Journal
+of Proteomics. octubre de 2013;94:279-88.
+doi:\href{https://doi.org/10.1016/j.jprot.2013.10.002}{10.1016/j.jprot.2013.10.002}}
+
+\bibitem[\citeproctext]{ref-alakwaa-2017}
+\CSLLeftMargin{2. }%
+\CSLRightInline{Alakwaa FM, Chaudhary K, Garmire LX. {Deep Learning
+Accurately Predicts Estrogen Receptor Status in Breast Cancer
+Metabolomics Data}. Journal of Proteome Research. noviembre de
+2017;17(1):337-47.
+doi:\href{https://doi.org/10.1021/acs.jproteome.7b00595}{10.1021/acs.jproteome.7b00595}}
+
+\bibitem[\citeproctext]{ref-mendez2026icd}
+\CSLLeftMargin{3. }%
+\CSLRightInline{Méndez CF. Proyecto final del curso Introducci{ó}n a la
+Ciencia de Datos. Centro de Ciencias Gen{ó}micas, Universidad Nacional
+Aut{ó}noma de M{é}xico; Presentaci{ó}n del curso {[}PDF{]}; 2026.}
+
+\bibitem[\citeproctext]{ref-scikit-learn}
+\CSLLeftMargin{4. }%
+\CSLRightInline{Pedregosa F, Varoquaux G, Gramfort A, Michel V, Thirion
+B, Grisel O, et~al. Scikit-learn: Machine Learning in {P}ython. Journal
+of Machine Learning Research. 2011;12:2825-30.}
+
+\bibitem[\citeproctext]{ref-chen-2016}
+\CSLLeftMargin{5. }%
+\CSLRightInline{Chen T, Guestrin C. {XGBOOST: a scalable tree boosting
+System}. En. 2016. p. 785-94. Disponible en:
+\url{https://doi.org/10.1145/2939672.2939785}
+doi:\href{https://doi.org/10.1145/2939672.2939785}{10.1145/2939672.2939785}}
+
+\bibitem[\citeproctext]{ref-paszke-2019}
+\CSLLeftMargin{6. }%
+\CSLRightInline{Paszke A, Gross S, Massa F, Lerer A, Bradbury J, Chanan
+G, et~al. {PyTorch: An Imperative Style, High-Performance Deep Learning
+Library} {[}Internet{]}. 2019. Disponible en:
+\url{https://arxiv.org/abs/1912.01703}}
+
+\bibitem[\citeproctext]{ref-thomas-2016}
+\CSLLeftMargin{7. }%
+\CSLRightInline{Thomas K, Benjamin RK, Fernando P, Brian G, Matthias B,
+Jonathan F, et~al. {Jupyter Notebooks -- a publishing format for
+reproducible computational workflows} {[}Internet{]}. 2016. Disponible
+en: \url{https://doi.org/10.3233/978-1-61499-649-1-87}
+doi:\href{https://doi.org/10.3233/978-1-61499-649-1-87}{10.3233/978-1-61499-649-1-87}}
+
+\bibitem[\citeproctext]{ref-harris-2020}
+\CSLLeftMargin{8. }%
+\CSLRightInline{Harris CR, Millman KJ, Van Der Walt SJ, Gommers R,
+Virtanen P, Cournapeau D, et~al. {Array programming with NumPy}. Nature.
+septiembre de 2020;585(7825):357-62.
+doi:\href{https://doi.org/10.1038/s41586-020-2649-2}{10.1038/s41586-020-2649-2}}
+
+\bibitem[\citeproctext]{ref-mckinney-2010}
+\CSLLeftMargin{9. }%
+\CSLRightInline{McKinney W. {Data Structures for Statistical Computing
+in Python}. En. 2010. p. 56-61. Disponible en:
+\url{https://doi.org/10.25080/majora-92bf1922-00a}
+doi:\href{https://doi.org/10.25080/majora-92bf1922-00a}{10.25080/majora-92bf1922-00a}}
+
+\bibitem[\citeproctext]{ref-virtanen-2020}
+\CSLLeftMargin{10. }%
+\CSLRightInline{Virtanen P, Gommers R, Oliphant TE, Haberland M, Reddy
+T, Cournapeau D, et~al. {SciPy 1.0: fundamental algorithms for
+scientific computing in Python}. Nature Methods. febrero de
+2020;17(3):261-72.
+doi:\href{https://doi.org/10.1038/s41592-019-0686-2}{10.1038/s41592-019-0686-2}}
+
+\bibitem[\citeproctext]{ref-hunter-2007}
+\CSLLeftMargin{11. }%
+\CSLRightInline{Hunter JD. {MatPlotLib: a 2D Graphics environment}.
+Computing in Science \& Engineering. enero de 2007;9(3):90-5.
+doi:\href{https://doi.org/10.1109/mcse.2007.55}{10.1109/mcse.2007.55}}
+
+\bibitem[\citeproctext]{ref-waskom-2021}
+\CSLLeftMargin{12. }%
+\CSLRightInline{Waskom M. {seaborn: statistical data visualization}. The
+Journal of Open Source Software. abril de 2021;6(60):3021.
+doi:\href{https://doi.org/10.21105/joss.03021}{10.21105/joss.03021}}
+
+\bibitem[\citeproctext]{ref-JMLR:v18:16-365}
+\CSLLeftMargin{13. }%
+\CSLRightInline{Lemaître G, Nogueira F, Aridas CK. Imbalanced-learn: A
+Python Toolbox to Tackle the Curse of Imbalanced Datasets in Machine
+Learning. Journal of Machine Learning Research {[}Internet{]}.
+2017;18(17):1-5. Disponible en:
+\url{http://jmlr.org/papers/v18/16-365.html}}
+
+\bibitem[\citeproctext]{ref-skorch}
+\CSLLeftMargin{14. }%
+\CSLRightInline{{Tietz M, Fan TJ, Nouri D, Bossan B, skorch Developers}.
+skorch: A scikit-learn compatible neural network library that wraps
+PyTorch {[}Internet{]}. 2017. Disponible en:
+\url{https://skorch.readthedocs.io/en/stable/}}
+
+\end{CSLReferences}
 
 
 
