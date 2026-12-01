@@ -6,7 +6,7 @@
 %
 \documentclass[
   spanish,
-  11pt,
+  10pt,
   letterpaper]{article}
 \usepackage{xcolor}
 \usepackage[top=1.5cm,bottom=1.5cm,left=1cm,right=1cm]{geometry}
@@ -128,7 +128,16 @@
 \usepackage{float}
 \usepackage{caption}
 \usepackage{fancyhdr}
-\usepackage[dvipsnames]{xcolor}
+\usepackage{xcolor}
+\definecolor{NavyBlue}{RGB}{0, 0, 128}
+\AtBeginDocument{
+  \hypersetup{
+    colorlinks=true,
+    linkcolor=NavyBlue,
+    citecolor=NavyBlue,
+    urlcolor=NavyBlue
+  }
+}
 \usepackage{authblk}
 \usepackage{etoolbox}
 \usepackage{abstract}
@@ -175,7 +184,8 @@
 
 \captionsetup{
   font=small,
-  labelfont=bf,
+  labelfont={bf, small},
+  labelsep=period,
   format=plain,
   justification=justified
 }
@@ -311,18 +321,17 @@ desarrollo en la ciencia de datos.
 De 271 muestras tumorales y 162 metabolitos (sin valores faltantes,
 variables constantes ni identificadores compartidos), se asignaron 216
 al entrenamiento y 55 a prueba. El estado ER mostró desbalance en ambos
-conjuntos ---clase 0: 55 entrenamiento y 12 prueba; clase 1: 161 y
-43---, concordando la distribución global (67/204) con cohortes
-publicadas {[}Budczies, 2013; Alakwaa, 2018{]}. Se retuvo el 20 \% de
-variables más explicativas (33/162) mediante ANOVA (f\_classif) e
-información mutua (mutual\_info\_classif), restringiendo PCA, SVD, t-SNE
-y UMAP a exploración visual al no reducir la dimensionalidad los
-componentes con mayor varianza explicada. Los tres conjuntos resultantes
-(Full, MI, ANOVA) se integraron en un Pipeline para prevenir fuga de
-datos, evaluando cada combinación de hiperparámetros con validación
-cruzada estratificada (k=5k=5k=5, cinco modelos distintos) y
-seleccionando mediante F1-score macro la configuración a reentrenar y
-evaluar.
+conjuntos (clase 0: 55 entrenamiento y 12 prueba; clase 1: 161 y 43),
+concordando la distribución global (67/204) con cohortes publicadas
+{[}Budczies, 2013; Alakwaa, 2018{]}. Se retuvo el 20 \% de variables más
+explicativas (33/162) mediante ANOVA (f\_classif) e información mutua
+(mutual\_info\_classif), restringiendo PCA, SVD, t-SNE y UMAP a
+exploración visual al no reducir la dimensionalidad los componentes con
+mayor varianza explicada. Los tres conjuntos resultantes (Full, MI,
+ANOVA) se integraron en un Pipeline para prevenir fuga de datos,
+evaluando cada combinación de hiperparámetros con validación cruzada
+estratificada (k=5 cinco modelos distintos) y seleccionando mediante
+F1-score macro la configuración a entrenar y evaluar.
 
 \subsection{ML clasicos}\label{ml-clasicos}
 
@@ -362,97 +371,220 @@ La MLP se implementó con PyTorch y Skorch (NeuralNetClassifier) en un
 pipeline de StandardScaler, selección de características y clasificador.
 Los tres conjuntos se probaron a través de ocho arquitecturas (1-6 capas
 ocultas) con CrossEntropyLoss, Adam, ReLU y dos perceptrones de salida
-para clasificación binaria. Las anchuras iniciales fueron de 32, 64, 128
-y 256 neuronas, con las siguientes capas usando múltiplos/fracciones de
-esta, según la arquitectura. El grid incluyó cuatro tasas de aprendizaje
-(0.01, 0.001, 0.0001 y 0.00001), cinco tamaños de lote (2, 4, 8, 16 y
-32) y 200 épocas como máximo: 640 combinaciones por representación y
-1,920 en total. El entrenamiento se detuvo, ya sea por un valor
-constante en la función de coste a lo largo de tres épocas consecutivas,
-redondeado a 3 decimales, o bien al alcanzar el número máximo de épocas.
-Para la MLP no se aplicó sobremuestreo ni pesos de clase debido a la
-explosión combinatoria del grid a probar en contraposición a los
-resultados obtenidos en los algoritmos clásicos.
+para clasificación binaria. Las anchuras iniciales fueron de 16, 32, 64,
+128 y 256 neuronas, con las siguientes capas usando múltiplos/fracciones
+de esta, según la arquitectura. El grid incluyó cuatro tasas de
+aprendizaje (0.01, 0.001, 0.0001 y 0.00001), cinco tamaños de lote (2,
+4, 8, 16 y 32) y 200 épocas como máximo: 800 combinaciones por
+representación y 2,400 en total. El entrenamiento se detuvo, ya sea por
+un valor constante en la función de coste a lo largo de tres épocas
+consecutivas, redondeado a 3 decimales, o bien al alcanzar el número
+máximo de épocas. Para la MLP se agregó sobremuestreo al grid, con la
+misma metodología usada para los algoritmos clásicos.
 
 \section{Resultados}\label{resultados}
 
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.85\linewidth,height=\textheight,keepaspectratio]{Figs_report/Figura_1.png}
+
+}
+
+\caption{\label{fig-1}\textbf{Preprocesamiento y visualización.}
+\scriptsize \textbf{A.} Distribución de las variables en el set de datos
+normalizadas mediante \emph{Z-scores}. \textbf{B.} Varianza explicada
+del PCA efectuado sobre los datos con selección de características
+mediante ANOVA por componente principal.}
+
+\end{figure}%
+
+\subsection{Exploración datos}\label{exploraciuxf3n-datos}
+
+Se observa un claro desbalance entre las clases 1 y 0, que representan
+aproximadamente el 75\% y 25\% de las muestras, respectivamente, tanto
+en entrenamiento como en prueba. Esta disparidad hizo necesario
+considerar estrategias para mitigar sus efectos durante el entrenamiento
+y la evaluación de los modelos.
+
+La \hyperref[fig-1]{Figura~\ref*{fig-1}} (\emph{panel A}) muestra que
+algunos metabolitos presentan diferencias en sus distribuciones entre
+las clases ER+ y ER−, particularmente beta-alanina, prolina y ácido
+glutámico, lo que sugiere que podrían aportar información relevante para
+la clasificación. Asimismo, se observa que la estandarización mediante
+Z-score conserva la forma de las distribuciones y la separación relativa
+entre clases, modificando únicamente su escala y localización.
+
+La selección de características mediante ANOVA mostró una mejor captura
+de varianza en sus primeros componentes
+(\hyperref[fig-1]{Figura~\ref*{fig-1}} \emph{panel B}) siendo que
+ninguna de las 3 configuraciones de entrada logró separar las muestras
+por el estado del ER en sus primeros componentes.
+
 \subsection{1. ML classicos}\label{ml-classicos}
 
-\begin{itemize}
-\tightlist
-\item
-  Mencionar el mejor de cada algoritmo
-\item
-  ¿Sobreajuste?
-\item
-  Discutir reporte de clasificación
-\item
-  Incluir matriz del mejor modelo \#\# 2. XGBoost
-\item
-  ¿Sobreajuste?
-\item
-  Discutir reporte de clasificación
-\item
-  Incluir matriz del mejor modelo \#\# 3. MLP
-\item
-  ¿Sobreajuste?
-\item
-  Discutir reporte de clasificación
-\item
-  Incluir matriz del mejor modelo
-\end{itemize}
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{Figs_report/Figura_2.png}
+
+}
+
+\caption{\label{fig-2}\textbf{Resultados ML clásicos.} \scriptsize
+\textbf{A.} Resultados \emph{precision} vs.~\emph{recall} de los mejores
+modelos evaluados con y sin \emph{oversampling}. \textbf{B.}
+\emph{Heatmap} con métricas de evaluación de los mejores modelos para
+los 3 conjuntos evaluados en el algoritmo DT con su matriz de confusión
+normalizada. \textbf{C.} Misma representación del \textbf{panel B} para
+el algoritmo RF. \textbf{D.} Misma representación del \textbf{panel B-C}
+para el algoritmo SVM.}
+
+\end{figure}%
+
+Los resultados de la prueba para los modelos DT, RF y SVM mostraron
+mejor desempeño en los datos sin sobremuestreo, siendo estos aquellos
+con un recall más bajo manteniendo una precisión comparable a aquellos
+sin esta estrategia (\hyperref[fig-2]{Figura~\ref*{fig-2}} \emph{panel
+A}).
+
+En general, los modelos RF y SVM tuvieron un desempeño superior en
+comparación con los DT. Estos últimos resultaron menos sensibles a la
+estrategia de sobremuestreo y selección de características, alcanzando
+en su mejor modelo un \emph{F1-score} macro de 0.7670 y ponderado de
+0.838674 entrenado con cobre muestreo \texttt{KmeansSmote}, sin
+ponderación de clase y como criterio la
+entropía(\hyperref[fig-2]{Figura~\ref*{fig-2}} \emph{panel B}). Por su
+parte la SVM entrenado con características seleccionadas por MI sin
+sobremuestreo resultó ser el mejor modelo clásico en métricas \emph{F1
+score} macro de 0.7940 y ponderado de 0.8657 con los hiperparámetros
+\texttt{C=3} y \texttt{kernel=rbf}siendo significativamente superior a
+los otros modelos de este mismo algoritmo
+(\hyperref[fig-2]{Figura~\ref*{fig-2}} \emph{panel D}).El mejor RF
+entrenado con todas las características sin sobremuestreo, con
+ponderación de clases criterio de entropía y un total de 32 estimadores
+logrando un \emph{F1-score} macro de 0.7985 y ponderado de 0.8584
+(\hyperref[fig-2]{Figura~\ref*{fig-2}} \emph{panel C}) No obstante, este
+RF presentó una menor confusión de la clase minoritaria frente a los
+otros algoritmos, reflejada en su mejor \emph{recall} a costa de
+sacrificar \emph{precisión}, además de ser el algoritmo con menor
+sobreajuste al entrenamiento (\hyperref[fig-2]{Figura~\ref*{fig-2}}
+\emph{panel B-D}).
+
+\subsection{2. XGBoost}\label{xgboost-1}
+
+XGBoost presentó un desempeño similar entre las tres estrategias de
+selección de características, aunque Full y ANOVA obtuvieron los mejores
+resultados, con un F1-score macro de 0.8401 y ponderado de 0.8909,
+frente a 0.8188 y 0.8745 de MI (\hyperref[fig-3]{Figura~\ref*{fig-3}}
+\emph{panel A}). Particularmente, ANOVA permitió reducir las 162
+variables originales a 33 metabolitos sin afectar el desempeño observado
+en prueba. Las matrices de confusión muestran una mayor capacidad para
+clasificar correctamente la clase mayoritaria (1), con un recall de 0.93
+para Full y ANOVA, frente a 0.75 para la clase minoritaria (0). Esta
+diferencia evidencia que, pese al buen desempeño general, el desbalance
+de clases continúa afectando la capacidad predictiva del modelo,
+especialmente para identificar muestras de la clase 0
+(\hyperref[fig-3]{Figura~\ref*{fig-3}} \emph{panel B}).
+
+En cuanto a la generalización, los modelos alcanzaron valores de
+F1-score macro en validación cruzada de 0.8467 (Full), 0.8518 (ANOVA) y
+0.8659 (MI). Asimismo, las diferencias entre las métricas de
+entrenamiento y validación no sugieren sobreajuste, puesto que en todos
+los casos se tuvo un F1-score macro de entrenamiento en torno a 0.85. En
+conjunto, los resultados indican que la selección de características
+puede reducir considerablemente la dimensionalidad sin comprometer
+necesariamente la capacidad predictiva, aunque el tamaño reducido del
+conjunto de prueba y la representación desigual de las clases limitan la
+evaluación de la generalización (\hyperref[fig-3]{Figura~\ref*{fig-3}}
+\emph{panel A-B}).
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{Figs_report/Fig_3_all.png}
+
+}
+
+\caption{\label{fig-3}\textbf{Resultados de los algoritmos XGBoost y
+MLP.} \scriptsize \textbf{A.} \emph{Heatmap} con métricas de evaluación
+de los mejores modelos para los 3 conjuntos de características evaluados
+para el algoritmo XGBoost. \textbf{B.} Matriz de confusión normalizada
+del mejor modelo de XGBoost. \textbf{C.} Misma representación del
+\textbf{panel A} para el MLP. \textbf{D.} Misma representación del
+\textbf{panel B} para el MLP.}
+
+\end{figure}%
+
+\subsection{3. MLP}\label{mlp-1}
+
+Los modelos de MLP con los tres conjuntos de entrada alcanzaron valores
+similares de F1-score macro durante la validación cruzada, cercanos a
+0.87. La configuración entrenada con el conjunto completo obtuvo el
+mejor F1-score macro, de 0.8690. La arquitectura correspondiente a este
+modelo tiene 64 neuronas iniciales, dos capas ocultas con la mitad de
+anchura que la anterior, tamaño de lote de 16 y tasa de aprendizaje de
+0.01 (\hyperref[fig-3]{Figura~\ref*{fig-3}} \emph{panel C}). En el
+conjunto de prueba, Full mantuvo el mejor desempeño, con un F1-score
+macro de 0.8076 y ponderado de 0.8707. Aunque las tres representaciones
+mostraron un rendimiento semejante durante la validación cruzada, la
+reducción de características supuso un incremento en la capacidad
+predictiva lograda. Las matrices de confusión normalizadas muestran un
+mejor reconocimiento de la clase mayoritaria (1) que de la minoritaria
+(0). Para Full, el recall fue de 0.93 para la clase 1 y de 0.67 para la
+clase 0, lo que constituye un desempeño poco consistente ante desbalance
+de clases que, interesantemente, tampoco mejoró al sobremuestrear pues
+ningún modelo alcanzó un f1 score macro mayor a 0.79 en los datos de
+prueba (\hyperref[fig-3]{Figura~\ref*{fig-3}} \emph{panel D}). Las tres
+configuraciones seleccionadas alcanzaron el máximo de 200 épocas, por lo
+que el criterio de convergencia no se satisfizo en estos modelos;
+posible señal de sobreajuste.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.6\linewidth,height=\textheight,keepaspectratio]{Figs_report/Figura_5.png}
+
+}
+
+\caption{\label{fig-4}\textbf{Resultados generales de cada uno de los
+mejores modelos por algoritmo evaluado.} \scriptsize La línea roja
+representa un clasificador al azar.}
+
+\end{figure}%
 
 \section{Discusión}\label{discusiuxf3n}
 
-\begin{itemize}
-\tightlist
-\item
-  Mejor modelo predictor
-\item
-  Limitaciones
-\end{itemize}
-
-Los resultados disponibles muestran que los perfiles metabolómicos
-contienen información útil para clasificar el estado ER. XGBoost con
-selección ANOVA ofrece, hasta ahora, un equilibrio favorable entre F1
-macro, AUROC y número de características. Sin embargo, el resultado no
-puede considerarse ganador global mientras no se incorporen las métricas
-de la MLP. Existen varias limitaciones. Primero, el tamaño del conjunto
-de prueba es reducido, en particular para la clase minoritaria. Segundo,
-no se dispone de una cohorte externa independiente para evaluar la
-generalización. Tercero, el procedimiento clásico de selección ANOVA se
-ejecutó antes de la validación cruzada, lo que puede introducir fuga de
-información en la estimación de CV; para una comparación estricta, la
-selección debe formar parte del pipeline dentro de cada fold. Cuarto, la
-MLP no incorpora ponderación de clases ni sobremuestreo en el script
-compartido, por lo que su comparación con modelos que sí utilizan
-estrategias de balance debe considerar esta diferencia metodológica.
-Finalmente, debe verificarse la asignación de las etiquetas binarias a
-ER+ y ER− antes de interpretar sensibilidad, especificidad y errores por
-subtipo. En conjunto, estos resultados constituyen una evaluación
-inicial de distintos enfoques de clasificación sobre perfiles
-metabolómicos de cáncer de mama. Una conclusión definitiva sobre el
-mejor algoritmo requiere integrar la salida de la MLP, confirmar la
-codificación de las clases y, de ser posible, repetir los experimentos
-con una estrategia de selección de características anidada en la
-validación cruzada y con validación externa.
+Los resultados obtenidos sugieren que los perfiles metabólicos contienen
+información relevante para clasificar el estado del receptor de
+estrógeno (ER). XGBoost, tanto con Full como con ANOVA, obtuvo el mejor
+desempeño observado en el conjunto de prueba, alcanzando un F1-score
+macro de 0.8401 y ponderado de 0.8909. Por su parte, el perceptrón
+multicapa alcanzó valores de aproximadamente 0.80 y 0.87,
+respectivamente. Estos resultados sugieren que, al menos para este
+conjunto de datos, los modelos basados en árboles potenciados ofrecen
+una alternativa competitiva frente a arquitecturas neuronales más
+complejas y otros modelos clásicos con mecanismos de acción más
+sencillos. No obstante, el desbalance entre clases se reflejó en un
+menor desempeño predictivo sobre la clase minoritaria, mientras que las
+diferencias entre entrenamiento y validación cruzada evidenciaron
+posibles problemas de sobreajuste. Asimismo, el tamaño reducido del
+conjunto de prueba limita la generalización de los resultados, por lo
+que sería conveniente evaluar los modelos sobre otras cohortes. En
+conjunto, este trabajo permitió evaluar cómo distintas decisiones
+metodológicas, desde la selección de características hasta la
+optimización de hiperparámetros, influyen en el desempeño de los
+clasificadores. Los resultados muestran que una mayor complejidad
+algorítmica no garantiza una mejor capacidad predictiva, pues esta
+también depende de la cantidad, distribución y características de los
+datos disponibles.
 
 \section{Referencias}\label{referencias}
 
-\section{Uso de renderizado figuras para
-latex}\label{uso-de-renderizado-figuras-para-latex}
-
-\begin{verbatim}
-![Caption de la figura](ruta_imagen.png){#fig-nombre_ref fig-pos="H" width="85%" fig-align="center"}
-
-#referencia imagen
-@fig-nombre_ref
-@fig-1
-
-#referencia a tabla
-@tbl-nombre_ref
-@tbl-1
-\end{verbatim}
+\protect\phantomsection\label{refs}
 
 
 
