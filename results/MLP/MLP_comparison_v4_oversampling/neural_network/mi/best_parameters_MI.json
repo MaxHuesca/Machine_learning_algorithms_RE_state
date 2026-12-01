@@ -1,0 +1,21 @@
+{
+  "parameters": {
+    "Osampler": "SVMSMOTE",
+    "Osampler__k_neighbors": 10,
+    "Osampler__out_step": 0.3,
+    "model__batch_size": 32,
+    "model__lr": 0.0001,
+    "model__max_epochs": 50,
+    "model__module": "MLP_5",
+    "model__module__hidden_percep": 256
+  },
+  "cv_mean_f1_macro": 0.8832506821864277,
+  "refit_epochs": 50,
+  "cv_mean_epochs": 50.0,
+  "cv_std_epochs": 0.0,
+  "early_stopping": {
+    "monitor": "train_loss",
+    "decimals": 3,
+    "consecutive_epochs": 2
+  }
+}

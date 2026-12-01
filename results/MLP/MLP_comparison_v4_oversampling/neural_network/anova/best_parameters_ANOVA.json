@@ -1,0 +1,21 @@
+{
+  "parameters": {
+    "Osampler": "KMeansSMOTE",
+    "Osampler__cluster_balance_threshold": 0.15,
+    "Osampler__k_neighbors": 5,
+    "model__batch_size": 16,
+    "model__lr": 0.0001,
+    "model__max_epochs": 50,
+    "model__module": "MLP_5",
+    "model__module__hidden_percep": 128
+  },
+  "cv_mean_f1_macro": 0.8835683496118106,
+  "refit_epochs": 50,
+  "cv_mean_epochs": 50.0,
+  "cv_std_epochs": 0.0,
+  "early_stopping": {
+    "monitor": "train_loss",
+    "decimals": 3,
+    "consecutive_epochs": 2
+  }
+}
